@@ -17,6 +17,8 @@
 // Retour : quand un signalement est traité, pastille « Merci, corrigé » (card_reports_mine, au lancement puis au retour dans
 // l'appli, au plus toutes les SGL_CHECK_MS) ; vue = card_reports_seen. Jamais pendant une séance ni par-dessus une fenêtre.
 // Textes : js/i18n/signal-<langue>.js (clés sgl.*). Styles : css/app-9.css (.sgl-*).
+// Étape 91 : le menu commence par « Corriger moi-même » (js/corriger-carte.js) quand la carte est modifiable (pas dans
+// l'éditeur complet : option noFix) ; le 🚩 s'affiche alors aussi sans Supabase, avec ce seul choix.
 const SGL_REASONS = ["translation", "gender", "example", "sound", "other"];
 const SGL_ICON = { translation: "🔤", gender: "⚥", example: "💬", sound: "🔊", other: "❓" };
 const SGL_DAY_MAX = 20;
@@ -130,12 +132,16 @@ const Sgl = (() => {
   }
 
   // --- Fenêtre des motifs (liste fixe, aucun texte libre) ---
-  function open(c, ctx) {
-    if (!c || !usable()) return;
+  // Étape 91 : premier choix « Corriger moi-même » (js/corriger-carte.js) si la carte est modifiable ; sans Supabase, c'est le seul.
+  function canFix(c, opts) { return !(opts && opts.noFix) && typeof CorrCarte !== "undefined" && CorrCarte.can(c); }
+  function open(c, ctx, opts) {
+    const fix = canFix(c, opts), sig = usable();
+    if (!c || (!sig && !fix)) return;
     const body = el("div", "sgl-list");
-    body.appendChild(el("p", "hint", t("sgl.help")));
     let close = null;
-    SGL_REASONS.forEach(r => {
+    if (fix) body.appendChild(CorrCarte.menuButton(c, ctx, () => { if (close) close(); }));
+    if (sig) body.appendChild(el("p", "hint", t("sgl.help")));
+    if (sig) SGL_REASONS.forEach(r => {
       const was = done(c, r);
       const b = el("button", "sgl-reason" + (was ? " sgl-done" : ""));
       b.type = "button"; b.dataset.reason = r; b.disabled = was;
@@ -149,13 +155,13 @@ const Sgl = (() => {
       });
       body.appendChild(b);
     });
-    close = openModal("🚩 " + t("sgl.title"), body, [{ label: t("cancel") }]);
+    close = openModal("🚩 " + t(fix && typeof CorrCarte !== "undefined" ? "crc.menu" : "sgl.title"), body, [{ label: t("cancel") }]);
   }
 
   // --- Le 🚩 : petit visuel, zone tactile de 44 px. corner : posé dans le coin d'une carte de question (jeux). ---
   // label : avec un texte court (fiche d'une carte). Renvoie le bouton, ou null (hors Supabase : rien n'est ajouté).
   function flag(host, c, ctx, opts) {
-    if (!host || !c || !c.id || !usable()) return null;
+    if (!host || !c || !c.id || (!usable() && !canFix(c, opts))) return null;   // étape 91 : aussi sans Supabase si la carte se corrige
     const b = el("button", "sgl-flag" + (opts && opts.corner ? " sgl-corner" : "") + (opts && opts.label ? " sgl-labeled" : ""));
     b.type = "button";
     b.setAttribute("aria-label", t("sgl.flag"));
@@ -163,7 +169,7 @@ const Sgl = (() => {
     b.appendChild(el("span", "sgl-ico", "🚩"));
     if (opts && opts.label) b.appendChild(el("span", "sgl-txt", t("sgl.flag")));
     ["click", "pointerdown", "pointerup", "touchstart", "mousedown", "keydown"].forEach(ev =>
-      b.addEventListener(ev, e => { e.stopPropagation(); if (ev === "click") { e.preventDefault(); open(c, ctx); } }));
+      b.addEventListener(ev, e => { e.stopPropagation(); if (ev === "click") { e.preventDefault(); open(c, ctx, opts); } }));
     if (opts && opts.corner) host.classList.add("sgl-host");
     host.appendChild(b);
     return b;

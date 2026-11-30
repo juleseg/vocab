@@ -416,3 +416,18 @@ ruby.rd > rt.rd-t { font-size: .5em; line-height: 1.2; font-weight: 400; color: 
 .rd-line-v { font-weight: 600; }
 .rd-field[hidden] { display: none; }
 .rd-field { margin-top: -4px; }
+
+/* === CORRIGER UNE CARTE SOI-MÊME DEPUIS LE 🚩 (ÉTAPE 91) === */
+.sgl-reason.crc-fix{border-color:var(--accent);font-weight:600}
+.crc-box .crc-help,.crc-box .crc-shared{margin:0 0 10px}
+.crc-box .crc-shared{color:var(--warn,var(--muted))}
+.crc-box .term-row{display:flex;gap:8px}
+.crc-box .term-row .crc-in{flex:1 1 auto;min-width:0}
+.crc-box .term-row .crc-pos{flex:0 1 42%;min-width:0}
+.crc-warn{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px;cursor:pointer}
+.crc-warn input{width:20px;height:20px;flex:none;margin:0}
+.crc-warn-hint{margin:0 0 4px 30px}
+.crc-all{display:block;min-height:44px;margin:6px 0 -6px;padding:8px 0;font-size:14px}
+.undo-bar.crc-undo{bottom:calc(146px + env(safe-area-inset-bottom));width:max-content;max-width:min(92vw,520px);box-sizing:border-box}
+.undo-bar.crc-undo span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.undo-bar.crc-undo button{flex:0 0 auto;white-space:nowrap;min-height:44px}

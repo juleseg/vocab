@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "91", date: "2026-11-30",
+    points: {
+      ko: ["🚩에서 카드를 바로 직접 고칠 수 있어요.", "작은 개선과 수정"],
+      fr: ["Corriger une carte directement depuis le 🚩", "Petites améliorations et corrections"],
+      en: ["Fix a card yourself straight from the 🚩", "Small improvements and fixes"]
+    }
+  },
+  {
     version: "90", date: "2026-11-30",
     points: {
       ko: ["일본어 한자 읽는 법: 한자가 들어간 일본어 단어 위에 읽는 법(히라가나)이 작게 표시돼요. 쓰기 답으로 단어 대신 읽는 법을 적어도 정답이에요."],

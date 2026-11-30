@@ -41,7 +41,7 @@ const CONFIG = {
   PV_CHUNK: 200          // « À valider » : propositions acceptées / refusées par paquet
 };
 // Numéro de la dernière étape réalisée : affiché en bas des Réglages, envoyé au journal d'activité et dans la fiche appareil.
-const APP_VERSION = "90";
+const APP_VERSION = "91";
 
 // === I18N ===
 // Textes de l'interface : un fichier principal par langue (js/i18n/ko.js, fr.js, en.js), chargés après languages.js, puis
@@ -86,6 +86,32 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
+// Étape 91 : un premier toucher sur un bouton de fenêtre juste après une saisie pouvait être perdu. La case quitte le focus
+// (clavier qui se ferme, case recalculée sur « change », ligne affichée ou cachée) et la fenêtre bouge entre l'appui et le
+// relâchement : le navigateur n'envoie alors pas de « click » au bouton. Ici : appui commencé sur le bouton, doigt resté sur
+// place (≤ TAP_MOVE_PX, < TAP_MAX_MS) et aucun « click » reçu TAP_WAIT_MS après le relâchement → l'action part quand même.
+// Une seule fois : un « click » tardif dans les TAP_GUARD_MS qui suivent est ignoré. Doigt glissé plus loin = rien (renoncé).
+const TAP_MOVE_PX = 14, TAP_MAX_MS = 1500, TAP_WAIT_MS = 450, TAP_GUARD_MS = 700;
+function tapSafe(b, run) {
+  let clickAt = 0, fbAt = 0;
+  b.addEventListener("click", () => { const now = Date.now(); if (now - fbAt < TAP_GUARD_MS) return; clickAt = now; run(); });
+  b.addEventListener("pointerdown", e => {
+    if ((e.pointerType === "mouse" && e.button !== 0) || e.isPrimary === false) return;
+    const d = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+    const up = ev => {
+      if (ev.pointerId !== d.id) return;
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", up, true);
+      if (ev.type !== "pointerup" || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > TAP_MOVE_PX || Date.now() - d.t > TAP_MAX_MS) return;
+      setTimeout(() => {                                       // pas de « click » reçu depuis l'appui : l'action part
+        if (clickAt >= d.t || !b.isConnected || b.disabled) return;
+        fbAt = Date.now(); run();
+      }, TAP_WAIT_MS);
+    };
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", up, true);
+  });
+}
 // actions : [{ label, kind: "primary"|"danger"|"", onClick: () => (false pour garder ouverte) }]
 function openModal(title, bodyNode, actions, opts) {
   // Étape 66 : action réservée à une case de modérateur ({ perm: "case" }) : absente sans la case (js/moderation.js).
@@ -106,12 +132,16 @@ function openModal(title, bodyNode, actions, opts) {
     const b = document.createElement("button");
     b.className = "btn " + (a.kind || "");
     b.textContent = a.label;
-    b.addEventListener("click", () => { const keep = a.onClick ? a.onClick() === false : false; if (!keep) close(); });
+    tapSafe(b, () => { const keep = a.onClick ? a.onClick() === false : false; if (!keep) close(); });   // étape 91 : premier toucher jamais perdu
     btns.appendChild(b);
   });
   box.appendChild(btns);
   bg.appendChild(box);
-  if (!(opts && opts.locked)) bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  // Étape 91 : un appui commencé DANS la fenêtre (bouton, case) puis « relâché » sur le fond parce que la fenêtre a bougé ne la
+  // ferme pas (sinon la saisie serait perdue) ; un vrai toucher sur le fond la ferme comme avant.
+  let pressIn = 0;
+  bg.addEventListener("pointerdown", e => { if (e.target !== bg) pressIn = Date.now(); }, true);
+  if (!(opts && opts.locked)) bg.addEventListener("click", e => { if (e.target === bg && Date.now() - pressIn > TAP_MAX_MS) close(); });
   document.body.appendChild(bg);
   return close;
 }
