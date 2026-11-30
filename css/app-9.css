@@ -431,3 +431,11 @@ ruby.rd > rt.rd-t { font-size: .5em; line-height: 1.2; font-weight: 400; color: 
 .undo-bar.crc-undo{bottom:calc(146px + env(safe-area-inset-bottom));width:max-content;max-width:min(92vw,520px);box-sizing:border-box}
 .undo-bar.crc-undo span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .undo-bar.crc-undo button{flex:0 0 auto;white-space:nowrap;min-height:44px}
+
+/* === BOUTON « COPIER EN PROMPT » (ÉTAPE 92) === */
+.cpi-box{margin:0 0 12px}
+.cpi-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cpi-btn{min-height:44px}
+.cpi-ok{font-size:14px;font-weight:600;color:var(--accent)}
+.cpi-hint{margin:8px 0 4px}
+.cpi-ta{width:100%;box-sizing:border-box;font-size:14px;line-height:1.4;white-space:pre-wrap;user-select:text;-webkit-user-select:text}

@@ -186,6 +186,8 @@ function aixFillDetail(wrap, d, close) {
   wrap.appendChild(dl);
   wrap.appendChild(el("h4", null, t("aix.d.text")));
   wrap.appendChild(el("p", "ix-full", d.body ? String(d.body) : "—"));
+  const cpi = typeof cpiBox === "function" ? cpiBox(d) : null;   // étape 92 : « Copier en prompt » (administrateur seulement, js/copier-idee.js)
+  if (cpi) wrap.appendChild(cpi);
 
   // État et réponse
   const form = el("div", "aix-form");

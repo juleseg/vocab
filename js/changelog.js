@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "92", date: "2026-11-30",
+    points: {
+      ko: ["작은 개선과 수정"],
+      fr: ["Petites améliorations et corrections"],
+      en: ["Small improvements and fixes"]
+    }
+  },
+  {
     version: "91", date: "2026-11-30",
     points: {
       ko: ["🚩에서 카드를 바로 직접 고칠 수 있어요.", "작은 개선과 수정"],
