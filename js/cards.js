@@ -309,12 +309,15 @@ function addDemoList(data) {
   const list = { id: uid(), name: "Démo", folderId: null, order: nextOrder(data.lists.filter(l => !l.folderId)), createdAt: Date.now() };
   data.lists.push(list);
   arr(D.words).forEach(w => {
-    const terms = {}, pos = {};
+    const terms = {}, pos = {}, rds = {};
     LANG_CODES.forEach(code => {
       const x = arr((LANGUAGES[code].demo || {}).words).find(y => y.key === w.key);
-      if (x) { terms[code] = x.term; if (x.pos) pos[code] = x.pos; }
+      if (x) { terms[code] = x.term; if (x.pos) pos[code] = x.pos; if (x.rd) rds[code] = x.rd; }
     });
-    data.cards.push(newCard(list.id, terms, w.ex || "", arr(w.tags).slice(), pos, lg.target));
+    const nc = newCard(list.id, terms, w.ex || "", arr(w.tags).slice(), pos, lg.target);
+    // Étape 90 : lecture des kanji des mots japonais de la démo (langues affichées seulement).
+    if (typeof Lecture !== "undefined") [lg.target].concat(lg.support).forEach(code => { if (rds[code]) Lecture.set(nc, code, rds[code]); });
+    data.cards.push(nc);
   });
   const order = lg.support.concat([lg.target]);
   const one = v => (v && typeof v === "object") ? (order.map(k => v[k]).find(Boolean) || locText(v, data.settings.uiLang)) : String(v || "");

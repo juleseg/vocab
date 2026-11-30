@@ -403,3 +403,16 @@ body.vm-locked{overflow:hidden}
 .undo-bar.lt-undo span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .undo-bar.lt-undo button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
 body.auth .lt-undo, body.auth .lt-bar { display: none; }
+
+/* === LECTURE DES KANJI EN JAPONAIS (ÉTAPE 90) === */
+/* Mot surmonté de sa lecture (js/lecture.js : Lecture.deco) ; ligne « Lecture : » d'un résultat ; case de l'éditeur. */
+ruby.rd { ruby-position: over; ruby-align: center; }
+ruby.rd > rt.rd-t { font-size: .5em; line-height: 1.2; font-weight: 400; color: var(--muted); letter-spacing: 0; text-align: center;
+  user-select: none; -webkit-user-select: none; }
+.item .t1 ruby.rd > rt.rd-t, .item .t2 ruby.rd > rt.rd-t, .sub-item ruby.rd > rt.rd-t, .gm-choice ruby.rd > rt.rd-t { font-size: .62em; }
+.gm-choice.right ruby.rd > rt.rd-t, .gm-choice.wrong ruby.rd > rt.rd-t { color: inherit; opacity: .85; }
+.rd-line { margin-top: 6px; font-size: 15px; overflow-wrap: anywhere; }
+.rd-line-l { color: var(--muted); margin-right: 6px; }
+.rd-line-v { font-weight: 600; }
+.rd-field[hidden] { display: none; }
+.rd-field { margin-top: -4px; }

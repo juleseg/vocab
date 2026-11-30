@@ -25,6 +25,7 @@ function lisItem(c, L, kind, lg) {
   const w = term(c, L);
   const alts = String(w || "").split("/").map(wrClean).filter(Boolean).map(text => ({ text, lng: L }));
   if (!alts.length) return null;
+  if (typeof Lecture !== "undefined") Lecture.alts(c, alts);   // étape 90 : la lecture est acceptée à la place du mot
   return { kind: "word", text: alts[0].text, alts, tr: supportTerms(c, lg).map(x => ({ text: x.text, lng: x.code })), L, lg };
 }
 // Types possibles pour une carte dans la langue L, selon le choix de la session et le mode.
@@ -105,6 +106,7 @@ function lisVerdictBox(r) {
 function lisDetails(box, c, it) {
   if (it.kind === "word") {
     if (it.alts.length > 1) box.appendChild(el("div", "wr-lbl", t("write.all", { a: it.alts.map(a => a.text).join(" / ") })));
+    { const rl = typeof Lecture !== "undefined" ? Lecture.line(c, it.L) : null; if (rl) box.appendChild(rl); }   // étape 90
     const bp = posTag(c, it.L);
     if (bp) { const pd = el("div", "wr-pos"); genderMark(pd, c, it.L); pd.appendChild(bp); box.appendChild(pd); }
   }

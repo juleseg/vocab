@@ -262,6 +262,7 @@ function cardItem(c, showList) {
   const b = el("button", "item");
   const m = el("div", "main");
   const t1 = el("div", "t1", targetTerm(c, lg) || "—"); t1.lang = lg.target;
+  if (typeof Lecture !== "undefined") Lecture.deco(t1, c, lg.target);   // étape 90 : lecture des kanji
   genderMark(t1, c, lg.target);   // genre des noms (étape 60)
   const tp = posTag(c, lg.target);
   if (tp) t1.appendChild(tp);
@@ -272,6 +273,7 @@ function cardItem(c, showList) {
     sup.forEach((x, i) => {
       if (i) t2.appendChild(document.createTextNode(" · "));
       const sp = el("span", null, x.text); sp.lang = x.code;
+      if (typeof Lecture !== "undefined") Lecture.deco(sp, c, x.code);   // étape 90
       const p = posTag(c, x.code);
       if (p) sp.appendChild(p);
       t2.appendChild(sp);

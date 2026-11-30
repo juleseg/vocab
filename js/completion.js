@@ -57,8 +57,12 @@ function exFields(lg) { return ["example"].concat(lg.support.map(exTrField)); }
 // Étape 37 : + champs des langues étudiées en plus de la liste (mot, nature, exl:<L>, exlt:<L>:<code> — voir
 // studyExtraFields), sauf avec noExtra ou des langues d'une langue étudiée (lg.study).
 function withStudyFields(c, lg, base, noExtra) { return noExtra || lg.study ? base : base.concat(studyExtraFields(c).filter(f => !base.includes(f))); }
-function fillFields(c, lg, noExtra) { if (!isVocab(c)) return []; lg = lg || cardLangs(c); return withStudyFields(c, lg, lg.support.concat(exFields(lg), posFields(lg)), noExtra); }
-function checkFields(c, lg) { if (!isVocab(c)) return TYPED_FILL_FIELDS.filter(k => (TYPE_FIELDS[c.type] || []).includes(k) || (k === "examples" && c.type === "rule")).map(typedField); lg = lg || cardLangs(c); return withStudyFields(c, lg, [lg.target].concat(lg.support, exFields(lg), posFields(lg))); }
+// Étape 90 : + lecture des kanji ("rd:<langue>", js/lecture.js) des mots japonais de la carte, toujours APRÈS les mots
+// (une réponse de Claude écrit d'abord le mot, puis sa lecture).
+function rdFields(c, lg, noExtra) { return typeof Lecture !== "undefined" ? Lecture.fields(c, lg, noExtra) : []; }
+function fillFields(c, lg, noExtra) { if (!isVocab(c)) return []; lg = lg || cardLangs(c); return withStudyFields(c, lg, lg.support.concat(exFields(lg), posFields(lg)), noExtra).concat(rdFields(c, lg, noExtra)); }
+function checkFields(c, lg) { if (!isVocab(c)) return TYPED_FILL_FIELDS.filter(k => (TYPE_FIELDS[c.type] || []).includes(k) || (k === "examples" && c.type === "rule")).map(typedField); lg = lg || cardLangs(c); return withStudyFields(c, lg, [lg.target].concat(lg.support, exFields(lg), posFields(lg))).concat(rdFields(c, lg)); }
+function rdPromptLines(prefix, codes) { return typeof Lecture !== "undefined" ? Lecture.promptLines(prefix, codes) : []; }
 // Lignes de consigne « exemple » communes (accès direct, file d'attente, copier-coller).
 function exPromptLines(prefix) {
   return [
@@ -138,6 +142,7 @@ function addProposal(p) {
   if (!canEditList(c.listId)) return false;   // liste commune en lecture seule : pas de proposition (étape 30)
   let nv = String(p.newValue || "").replace(/\s+/g, " ").trim();
   if (isPosField(p.field)) nv = parsePos(nv, p.field.slice(4)); // code valide pour la langue, sinon refusé
+  if (isReadField(p.field)) nv = typeof Lecture !== "undefined" ? Lecture.clean(c, p.field, nv) : "";   // étape 90 : kana seulement, qui collent au mot
   if (p.field !== "dup") {
     if (!nv || !checkFields(c).includes(p.field)) return false;
     const cur = fieldVal(c, p.field).trim();
@@ -209,7 +214,7 @@ function completionPrompt(batch, want) {
     "Pour chaque carte, \"target\" est la langue apprise ; le champ de cette langue est la référence : ne le change pas.",
     "Complète UNIQUEMENT les champs listés dans \"missing\" (un champ pos: listé alors que le nom n'a pas de genre : donne le code avec le genre) :",
     "- un code de langue : traduction courte et naturelle du mot de la langue apprise dans cette langue ;",
-  ].concat(exPromptLines("- "), posPromptLines("- ", cardsLangs(batch)), [
+  ].concat(exPromptLines("- "), posPromptLines("- ", cardsLangs(batch)), rdPromptLines("- ", cardsLangs(batch)), [
     "Si le mot de la langue apprise contient plusieurs sens séparés par \"/\", tu peux donner plusieurs traductions séparées par \" / \".",
     "Réponds uniquement avec un tableau JSON, un objet par carte, avec l'id et seulement les champs demandés.",
     "Exemple : [{\"id\":\"k0\",\"en\":\"shelf\",\"example\":\"Le livre est sur l'étagère.\",\"extr:en\":\"The book is on the shelf.\",\"pos:fr\":\"nf\",\"pos:en\":\"n\"}]",
@@ -478,6 +483,8 @@ function fieldAlias(s) {
   const y = /^exl\s*:\s*([a-z]{2,3})$/i.exec(String(s || "").trim()), z = /^exlt\s*:\s*([a-z]{2,3})\s*:\s*([a-z]{2,3})$/i.exec(String(s || "").trim());   // étape 37
   if (y && isLang(y[1].toLowerCase())) return exlField(y[1].toLowerCase());
   if (z && isLang(z[1].toLowerCase()) && isLang(z[2].toLowerCase())) return exltField(z[1].toLowerCase(), z[2].toLowerCase());
+  const r = /^rd\s*:\s*([a-z]{2,3})$/i.exec(String(s || "").trim());   // rd:ja (étape 90)
+  if (r && isLang(r[1].toLowerCase())) return readField(r[1].toLowerCase());
   const k = headerKind(s); return isLang(k) || k === "example" ? k : null;
 }
 function prepCell(s) { return String(s || "").replace(/[;\r\n]+/g, " ").trim(); }
@@ -488,7 +495,8 @@ function prepText(kind, cards) {
   const langs = cardsLangs(cards);
   const posCols = kind === "complete" ? langs.map(posField) : [];
   const exCols = cardsSupportLangs(cards).map(exTrField).concat(cardsStudyExCols(cards));   // + exl:/exlt: (étape 37)
-  const cols = ["liste"].concat(langs, ["example"], exCols, posCols);
+  const rdCols = kind === "complete" && typeof Lecture !== "undefined" ? langs.filter(Lecture.on).map(readField) : [];   // étape 90 : lecture des kanji
+  const cols = ["liste"].concat(langs, ["example"], exCols, posCols, rdCols);
   // Langue apprise et langues d'appui de chaque liste présente
   const seen = new Set(), perList = [];
   cards.forEach(c => {
@@ -508,7 +516,7 @@ function prepText(kind, cards) {
     "- Seule exception : une nature « n » (nom sans genre) dans une langue avec genre : remplace-la par le code avec le genre.",
     "- Traductions courtes ; exemple : une phrase courte et simple DANS LA LANGUE APPRISE de la liste (niveau débutant) qui utilise le mot ; extr:<code> = traduction de cette phrase dans cette langue.",
     "- Langue étudiée en plus d'une liste : remplis aussi le mot dans cette langue (traduction du mot de la langue apprise), sa nature (pos:), exl:<code> = phrase d'exemple courte dans cette langue, exlt:<code>:<code2> = traduction de cette phrase dans code2."
-  ], posPromptLines("- ", langs), [
+  ], posPromptLines("- ", langs), rdPromptLines("- ", langs), [
     "- Pas de « ; » à l'intérieur d'un champ.",
     "Réponds uniquement avec la ligne d'en-tête puis les lignes complétées, dans le même format, une par ligne, sans autre texte."
   ]) : [
@@ -528,7 +536,7 @@ function prepText(kind, cards) {
   const lines = cards.map(c => {
     const lg = cardLangs(c), vis = studyVisibleLangs(c.listId), ext = studyExtraFields(c);
     const own = f => ((isExlField(f) || isExltField(f)) ? ext.includes(f) : isExTrField(f) ? lg.support.includes(fieldCode(f)) : vis.includes(fieldCode(f))) ? fieldVal(c, f, lg) : "";   // langue cachée : jamais envoyée
-    return [prepListName(c.listId)].concat(langs.map(own), [fieldVal(c, "example", lg)], exCols.map(own), posCols.map(own)).map(prepCell).join(";");
+    return [prepListName(c.listId)].concat(langs.map(own), [fieldVal(c, "example", lg)], exCols.map(own), posCols.map(own), rdCols.map(own)).map(prepCell).join(";");
   });
   return head.concat([""], [cols.join(";")], lines).join("\n");
 }

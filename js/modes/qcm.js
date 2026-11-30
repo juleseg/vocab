@@ -64,6 +64,7 @@ function mcqQuestion(root, g, it, next, opts) {
     q.appendChild(el("div", "sw-lang", langName(L)));
     const m = el("div", "gm-qmain"); m.lang = L;
     m.appendChild(document.createTextNode(term(c, L)));
+    if (typeof Lecture !== "undefined") Lecture.deco(m, c, L);   // étape 90
     genderMark(m, c, L);
     const p = posTag(c, L); if (p) m.appendChild(p);
     q.appendChild(m);
@@ -75,6 +76,7 @@ function mcqQuestion(root, g, it, next, opts) {
     q.appendChild(el("div", "sw-lang", sup.map(x => langName(x.code)).join(" · ")));
     const m = el("div", "gm-qmain"); m.lang = sup[0].code;
     m.appendChild(document.createTextNode(sup[0].text));
+    if (typeof Lecture !== "undefined") Lecture.deco(m, c, sup[0].code);   // étape 90
     const p = posTag(c, sup[0].code); if (p) m.appendChild(p);
     q.appendChild(m);
     if (sup.length > 1) { const s = el("div", "gm-qsub", sup.slice(1).map(x => x.text).join(" · ")); s.lang = sup[1].code; q.appendChild(s); }
@@ -87,6 +89,7 @@ function mcqQuestion(root, g, it, next, opts) {
   const btns = it.choices.map((ch, i) => {
     const b = el("button", "gm-choice", ch.text);
     b.type = "button"; b.lang = it.code;
+    if (typeof Lecture !== "undefined") Lecture.deco(b, state.cards.find(x => x.id === ch.id), it.code);   // étape 90 : lecture au-dessus de chaque réponse
     if (it.code === L) genderMark(b, state.cards.find(x => x.id === ch.id), L);   // genre des noms (étape 60) : réponses dans la langue étudiée
     b.addEventListener("click", () => answer(i));
     grid.appendChild(b);

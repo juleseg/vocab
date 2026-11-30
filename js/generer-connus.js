@@ -63,6 +63,7 @@ const GenKnown = (() => {
     let ex = m && Object.keys(m).length ? JSON.parse(JSON.stringify(m)) : null;
     if (!ex && src.example) ex = { [lg.target]: { text: String(src.example), tr: {} } };
     const c = newCard(listId, Object.assign({}, src.terms), ex, [], Object.assign({}, src.pos), lg.target);
+    if (typeof Lecture !== "undefined") Lecture.copy(src, c);   // étape 90 : la lecture des kanji suit la copie
     if (src.senseId) { c.senseId = src.senseId; if (arr(src.own).length) c.own = arr(src.own).slice(); }
     c.auto = arr(src.auto).slice();
     return c;

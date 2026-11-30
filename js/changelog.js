@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "90", date: "2026-11-30",
+    points: {
+      ko: ["일본어 한자 읽는 법: 한자가 들어간 일본어 단어 위에 읽는 법(히라가나)이 작게 표시돼요. 쓰기 답으로 단어 대신 읽는 법을 적어도 정답이에요."],
+      fr: ["Lecture des kanji en japonais : la lecture en hiragana s'affiche en petit au-dessus des mots japonais qui ont un kanji, et elle est acceptée comme réponse écrite."],
+      en: ["Japanese kanji readings: the hiragana reading is shown in small print above Japanese words that contain kanji, and it is accepted as a written answer."]
+    }
+  },
+  {
     version: "89", date: "2026-11-25",
     points: {
       ko: ["이제 카드 여러 장을 한 번에 고칠 수 있어요. 목록의 ⋯ 메뉴에서 '카드 선택'을 눌러 옮기거나 복사하고, 바꾸고, 지울 수 있어요."],

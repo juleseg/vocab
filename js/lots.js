@@ -329,6 +329,7 @@ const Lots = (() => {
       let ex = m && Object.keys(m).length ? JSON.parse(JSON.stringify(m)) : null;
       if (!ex && src.example) ex = { [lg.target]: { text: String(src.example), tr: {} } };
       c = newCard(toList, Object.assign({}, src.terms), ex, arr(src.tags).slice(), Object.assign({}, src.pos), lg.target);
+      if (typeof Lecture !== "undefined") Lecture.copy(src, c);   // étape 90 : la lecture des kanji suit la copie
       if (src.senseId) { c.senseId = src.senseId; if (arr(src.own).length) c.own = arr(src.own).slice(); }
       if (src.image) c.image = JSON.parse(JSON.stringify(src.image));
       c.auto = arr(src.auto).slice();
@@ -538,7 +539,7 @@ const Lots = (() => {
       if (P) { c.box = P.box; c.dueAt = P.dueAt; c.stats = Object.assign({}, P.stats); c.progress = { [L]: P }; }
       else if (c.progress && Object.keys(c.progress).length) { c.box = 0; c.dueAt = Date.now(); c.stats = { seen: 0, correct: 0, wrong: 0, lastSeen: null }; delete c.progress; }
       else delete c.progress;
-      ["examples", "image", "senseId", "own"].forEach(k => { delete c[k]; });
+      ["examples", "image", "senseId", "own", "reading"].forEach(k => { delete c[k]; });   // reading : étape 90
       c.terms = {}; c.pos = {}; c.example = ""; c.auto = [];
       c.type = "cloze";
       Object.assign(c, normTypedFields("cloze", f));

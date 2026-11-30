@@ -67,7 +67,7 @@ function lisKey(s, L) {
 }
 // Une des propositions entendues correspond-elle à une réponse acceptée ? Renvoie la proposition juste, sinon null.
 function lisMatch(heard, it) {
-  const keys = it.alts.map(a => lisKey(a.text, it.L)).filter(Boolean);
+  const keys = it.alts.reduce((o, a) => o.concat([a.text], arr(a.rd)), []).map(x => lisKey(x, it.L)).filter(Boolean);   // étape 90 : + lectures (a.rd)
   return arr(heard).find(h => { const k = lisKey(h, it.L); return k && keys.includes(k); }) || null;
 }
 // Note proposée. okTry = numéro de l'essai juste (1 à 3), 0 = pas juste.

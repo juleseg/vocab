@@ -32,6 +32,7 @@ function pvFieldLabel(f) {
   if (f === "typed") return t("pv.field.typed");
   if (isTypedField(f)) { const k = f.slice(2); return t(k === "examples" ? "type.rule.examples" : k === "hint" ? "type.hint" : "type." + k).replace(/\s*:\s*$/, ""); }
   if (isPosField(f)) return t("pv.field.pos", { lang: langName(f.slice(4)) });
+  if (isReadField(f)) return t("lec.field", { lang: langName(f.slice(3)) });                                      // étape 90
   if (isExTrField(f)) return t("card.exampleTr", { lang: langName(f.slice(5)) });
   if (isExlField(f)) return t("study.exField", { lang: langName(f.slice(4)) });                                   // étape 37
   if (isExltField(f)) { const x = exlParts(f); return t("study.exTrField", { lang: langName(x.L), to: langName(x.code) }); }

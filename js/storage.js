@@ -22,7 +22,12 @@
 //   chaque carte, liste, dossier et sur settings ; morceau « tombs » (pierres tombales des cartes, listes et dossiers
 //   supprimés : { c | l | f: { id: [date, m de l'élément supprimé] } }). Migration 8 → 9 : rien n'est touché (tombs vide,
 //   aucun `m`) ; copie de sécurité et export JSON avant (syncWithRemote). Un appareil en version 77 ou moins est bloqué.
-const DATA_VERSION = 9;
+// Version 10 : lecture des kanji en japonais — étape 90 (js/lecture.js) : champ facultatif cards[].reading
+//   = { ja: { w: mot pour lequel la lecture a été donnée, r: lecture en kana } } sur les cartes de vocabulaire (normReading).
+//   Migration 9 → 10 : rien n'est touché (aucune carte n'a de lecture) ; copie de sécurité et export JSON avant
+//   (syncWithRemote). Un appareil en version 89 ou moins effacerait le champ en renvoyant ses cartes : il est bloqué
+//   (Release.dataTooNew, « Mise à jour nécessaire ») et n'écrit plus rien tant qu'il n'est pas mis à jour.
+const DATA_VERSION = 10;
 const PRIVACY_KEYS = ["streak", "today", "week", "success", "badges", "ranking", "shared", "xp", "learned"];   // ce que mes amis voient (étape 29 ; shared : étape 30 ; xp : étape 43 ; learned : mots appris de la semaine, étape 64)
 function defaultPrivacy() { const o = {}; PRIVACY_KEYS.forEach(k => { o[k] = true; }); return o; }
 function normPrivacy(p) { const o = defaultPrivacy(); if (p && typeof p === "object") PRIVACY_KEYS.forEach(k => { if (p[k] === false) o[k] = false; }); return o; }
@@ -170,11 +175,27 @@ function normalizeCard(c) {
     if (out.senseId && own.length) out.own = own;
     const im = normCardImage(c.image);                                               // étape 49 : image de la carte (facultative)
     if (im) out.image = im;
+    const rd = normReading(c.reading);                                               // étape 90 : lecture des kanji (facultative)
+    if (rd) out.reading = rd;
     return out;
   }
   return Object.assign(out, normTypedFields(type, c));
 }
 
+// Lecture des kanji d'une carte vocab (étape 90, DATA_VERSION 10) : { <langue>: { w, r } } ou null. w = le mot pour lequel
+// la lecture r a été donnée (la lecture d'un autre mot est ignorée à l'affichage : Lecture.get, js/lecture.js). Gardé tel
+// quel pour toute langue (même retirée de LANGUAGES), 4 langues au plus ; ne dépend pas de js/lecture.js.
+function normReading(o) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const out = {};
+  Object.keys(o).slice(0, 4).forEach(L => {
+    const e = o[L];
+    if (!/^[a-z]{2,3}$/.test(L) || !e || typeof e !== "object") return;
+    const w = typeof e.w === "string" ? e.w.trim().slice(0, 300) : "", r = typeof e.r === "string" ? e.r.trim().slice(0, 120) : "";
+    if (w && r) out[L] = { w, r };
+  });
+  return Object.keys(out).length ? out : null;
+}
 // Image d'une carte vocab (étape 49) : { path, src: "photo" | "wikimedia", author, license, page, size } ou null.
 // path = <id du compte>/<nom>.webp|jpg (bucket card-images, Supabase Storage) ; champ facultatif (DATA_VERSION inchangé).
 // Les versions 48 et moins ne le connaissent pas : un appareil resté en 48 qui renvoie ses cartes l'efface.
@@ -447,7 +468,7 @@ function normalizeData(raw) {
       .map(h => Object.assign({ date: h.date, reviewed: num(h.reviewed, 0), correct: num(h.correct, 0) }, normHistLangs(h.langs))),
     streak: null,
     proposals: arr(d.proposals)
-      .filter(p => p && p.id && p.cardId && (isLang(p.field) || isPosField(p.field) || isTypedField(p.field) || isExTrField(p.field) || isExlField(p.field) || isExltField(p.field) || ["example", "dup"].includes(p.field)) && ["completion", "correction"].includes(p.type))
+      .filter(p => p && p.id && p.cardId && (isLang(p.field) || isPosField(p.field) || isTypedField(p.field) || isExTrField(p.field) || isExlField(p.field) || isExltField(p.field) || isReadField(p.field) || ["example", "dup"].includes(p.field)) && ["completion", "correction"].includes(p.type))
       .map(p => Object.assign({ id: String(p.id), cardId: String(p.cardId), field: p.field, type: p.type,
         oldValue: String(p.oldValue || ""), newValue: String(p.newValue || ""), reason: String(p.reason || ""), createdAt: num(p.createdAt, 0) }, propReqFields(p)))
       .concat(arr(d.proposals).map(normNewProposal).filter(Boolean)),   // « Nouvelle carte » (étape 17)

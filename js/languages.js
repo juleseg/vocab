@@ -273,17 +273,17 @@ const LANGUAGES = {
         normalize: { case: true, accents: false, spaces: true }, gender: false,
         pos: { nm: "名", nf: "名", nmf: "名", nmpl: "名", nfpl: "名", n: "名", v: "動", vpr: "動",
                adj: "形", adv: "副", prep: "助", conj: "接", pron: "代", interj: "感", expr: "句" },
-        demo: { words: [
+        demo: { words: [   // rd : lecture du mot (étape 90, js/lecture.js)
           { key: "hello", term: "こんにちは", pos: "interj", ex: "こんにちは、お元気ですか。", tags: ["あいさつ"] },
           { key: "thanks", term: "ありがとう", pos: "interj", ex: "どうもありがとう。", tags: ["あいさつ"] },
-          { key: "fly", term: "飛ぶ", pos: "v", ex: "鳥が家の上を飛びます。", tags: ["動詞"] },
-          { key: "eat", term: "食べる", pos: "v", ex: "りんごを食べます。", tags: ["動詞"] },
-          { key: "drink", term: "飲む", pos: "v", ex: "朝、コーヒーを飲みます。", tags: ["動詞"] },
-          { key: "water", term: "水", pos: "n", ex: "水を一杯ください。", tags: ["名詞"] },
-          { key: "house", term: "家", pos: "n", ex: "家に帰ります。", tags: ["名詞"] },
-          { key: "cat", term: "猫", pos: "n", ex: "猫がソファで寝ています。", tags: ["名詞", "動物"] },
-          { key: "school", term: "学校", pos: "n", ex: "子どもたちは学校に行きます。", tags: ["名詞"] },
-          { key: "beautiful", term: "美しい", pos: "adj", ex: "本当に美しい日ですね。", tags: ["形容詞"] }
+          { key: "fly", term: "飛ぶ", rd: "とぶ", pos: "v", ex: "鳥が家の上を飛びます。", tags: ["動詞"] },
+          { key: "eat", term: "食べる", rd: "たべる", pos: "v", ex: "りんごを食べます。", tags: ["動詞"] },
+          { key: "drink", term: "飲む", rd: "のむ", pos: "v", ex: "朝、コーヒーを飲みます。", tags: ["動詞"] },
+          { key: "water", term: "水", rd: "みず", pos: "n", ex: "水を一杯ください。", tags: ["名詞"] },
+          { key: "house", term: "家", rd: "いえ", pos: "n", ex: "家に帰ります。", tags: ["名詞"] },
+          { key: "cat", term: "猫", rd: "ねこ", pos: "n", ex: "猫がソファで寝ています。", tags: ["名詞", "動物"] },
+          { key: "school", term: "学校", rd: "がっこう", pos: "n", ex: "子どもたちは学校に行きます。", tags: ["名詞"] },
+          { key: "beautiful", term: "美しい", rd: "うつくしい", pos: "adj", ex: "本当に美しい日ですね。", tags: ["形容詞"] }
         ] } },
   zh: { code: "zh", names: { fr: "Chinois", ko: "중국어", en: "Chinese" }, tts: "zh-CN",
         normalize: { case: true, accents: false, spaces: true }, gender: false,
@@ -559,7 +559,10 @@ function normExamples(o) {
 function exTrField(code) { return "extr:" + code; }
 function isExTrField(f) { return typeof f === "string" && f.startsWith("extr:") && isLang(f.slice(5)); }
 // Langue concernée par un champ (traduction, nature, traduction de l'exemple), sinon "".
-function fieldCode(f) { return isLang(f) ? f : isPosField(f) ? f.slice(4) : isExTrField(f) ? f.slice(5) : isExlField(f) ? f.slice(4) : isExltField(f) ? exlParts(f).L : ""; }
+function fieldCode(f) { return isLang(f) ? f : isPosField(f) ? f.slice(4) : isExTrField(f) ? f.slice(5) : isExlField(f) ? f.slice(4) : isExltField(f) ? exlParts(f).L : isReadField(f) ? f.slice(3) : ""; }
+// Étape 90 : "rd:<code>" = lecture (hiragana) du mot japonais de la carte, s'il contient un kanji (js/lecture.js).
+function isReadField(f) { return typeof f === "string" && /^rd:[a-z]{2,3}$/.test(f) && isLang(f.slice(3)); }
+function readField(code) { return "rd:" + code; }
 
 // Champ générique : code de langue, "example", "extr:<code>", "pos:<code>" (nature grammaticale dans cette langue)
 // ou "f:<champ>" (champ d'un autre type de carte : translation, hint, explanation, note, examples ; exemples séparés par « | »).
@@ -569,6 +572,7 @@ const TYPED_FILL_FIELDS = ["translation", "hint", "explanation", "note", "exampl
 function typedField(name) { return "f:" + name; }
 function isTypedField(f) { return typeof f === "string" && f.startsWith("f:") && TYPED_FILL_FIELDS.includes(f.slice(2)); }
 function fieldVal(c, f, lg) {
+  if (isReadField(f)) return typeof Lecture !== "undefined" ? Lecture.get(c, f.slice(3)) : "";   // étape 90
   if (isExlField(f)) return isVocab(c) ? exText(c, f.slice(4)) : "";
   if (isExltField(f)) { const x = exlParts(f); return isVocab(c) ? exTr(c, x.L, x.code) : ""; }
   if (f === "example") return isVocab(c) ? exText(c, (lg || cardLangs(c)).target) : String(c.example || "");
@@ -578,6 +582,7 @@ function fieldVal(c, f, lg) {
   return term(c, f);
 }
 function setFieldVal(c, f, v, lg) {
+  if (isReadField(f)) { if (typeof Lecture !== "undefined") Lecture.set(c, f.slice(3), v); return; }   // étape 90
   if (isExlField(f)) { if (isVocab(c)) setExPart(c, f.slice(4), null, v, f.slice(4) === primaryLang(c)); return; }
   if (isExltField(f)) { const x = exlParts(f); if (isVocab(c)) setExPart(c, x.L, x.code, v); return; }
   if (f === "example") { if (isVocab(c)) setExPart(c, (lg || cardLangs(c)).target, null, v, true); else c.example = v; }

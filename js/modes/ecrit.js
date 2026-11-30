@@ -30,6 +30,7 @@ function wrAlts(c, dir) {
   const fields = dir === "fromT" ? supportTerms(c, lg).map(x => [x.text, x.code]) : [[term(c, lg.target), lg.target]];
   const out = [];
   fields.forEach(([f, lng]) => String(f || "").split("/").map(wrClean).filter(Boolean).forEach(x => out.push({ text: x, lng })));
+  if (typeof Lecture !== "undefined") Lecture.alts(c, out);   // étape 90 : a.rd = lectures acceptées à la place du mot (japonais avec kanji)
   return out;
 }
 // Clé de comparaison selon les règles de la langue (LANGUAGES[x].normalize) : sans casse ; accents retirés
@@ -68,6 +69,7 @@ function wrCheck(typed, alts) {
   const same = (a, b, key) => [false, true].some(j => key(wrNoPunct(a, j)) === key(wrNoPunct(b, j)));
   const low = x => wrClean(x).toLowerCase();
   for (const a of alts) if (same(a.text, tx, low)) return res("exact", a);
+  { const a = typeof Lecture !== "undefined" ? Lecture.match(tx, alts) : null; if (a) return res("exact", a); }   // étape 90 : いく ou 行く[いく] pour 行く
   for (const a of alts) { const r = langRules(a.lng); if (r.accents && same(a.text, tx, x => wrKey(x, r))) return res("accents", a); }
   for (const a of alts) { const r = langRules(a.lng); if (r.spaces && same(a.text, tx, x => wrKey(x, r, true))) return res("spaces", a); }
   let best = alts[0], score = -1;
@@ -163,6 +165,7 @@ function renderWriteSession(root) {
       box.appendChild(el("div", "wr-lbl", t("write.correct")));
       box.appendChild(wrDiffNode(d.B, d.mb, "wr-miss"));
     }
+    { const rl = typeof Lecture !== "undefined" && isVocab(c) ? Lecture.line(c, r.bestLng) : null; if (rl) box.appendChild(rl); }   // étape 90 : lecture du mot attendu
     const bp = posTag(c, r.bestLng);
     if (bp) { const pd = el("div", "wr-pos"); genderMark(pd, c, r.bestLng); pd.appendChild(bp); box.appendChild(pd); }
     const asp = spkItemsRow(f.a.items);

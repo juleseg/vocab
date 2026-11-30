@@ -115,6 +115,7 @@ function vocabForm(c, sel) {
   const exBox = el("div");
   const stBox = el("div");                 // autres langues étudiées de la liste (étape 37) : mot, nature, exemple
   const dictBox = el("div", "dict-box");   // dictionnaire commun (étape 36)
+  const rdEd = typeof Lecture !== "undefined" ? Lecture.editor(c) : null;   // étape 90 : case « Lecture » sous le mot japonais
   const node = el("div");
   // Image de la carte (étape 49) : mode Supabase seulement ; mot cherché sur Wikimedia = anglais, sinon interface, sinon appris.
   const imgF = typeof Images !== "undefined" && Images.on() ? imgEditorField(c, { word: () => {
@@ -224,6 +225,7 @@ function vocabForm(c, sel) {
       const isAuto = !!(c && (c.auto.includes("terms." + code) || ClAuto.has(c, code)) && (vals[code] || "").trim());   // rempli automatiquement (dictionnaire ou Claude, étape 73), pas encore vérifié
       box.appendChild(i === 0 ? formField(langName(code), row, true, isAuto ? t("card.autoField") : t("card.frHint"))
         : formField(langName(code), row, false, isAuto ? t("card.autoField") : (vals[code] || "").trim() ? "" : t("card.toFillOne")));   // case « à compléter » (étape 31)
+      if (rdEd) rdEd.row(box, code, inp);   // étape 90
     };
     [lg.target].concat(lg.support).forEach((code, i) => termRow(termsBox, code, i));
     exBox.textContent = ""; exTrIns = {};
@@ -261,6 +263,7 @@ function vocabForm(c, sel) {
     keepEx();
     if (!vals[lg.target]) { toast(t("card.targetRequired", { lang: langName(lg.target) })); return null; }
     if (!lg.support.some(code => vals[code])) { toast(t("card.supportRequired", { langs: lg.support.map(x => langName(x)).join(", ") })); return null; }
+    if (rdEd && !rdEd.check()) return null;   // étape 90 : lecture en kana seulement
     const terms = normTerms(vals);
     const pos = normTerms(posVals);
     // Exemples : ceux de la carte (autres langues gardées), plus ceux saisis.
@@ -277,6 +280,7 @@ function vocabForm(c, sel) {
         && !(a.startsWith("pos.") && (pos[a.slice(4)] || "") !== ((c.pos || {})[a.slice(4)] || "")));
       c.listId = sel.value; c.terms = terms; c.pos = pos;
       c.examples = examples; c.example = exT; c.tags = tagList;
+      if (rdEd) rdEd.apply(c);   // étape 90 : lecture du mot (retirée si le mot n'a plus de kanji)
       if (imgF) { const im = imgF.get(); if (im) c.image = im; else delete c.image; }   // étape 49
       Dict.changed(c, snap);
       // Carte pas encore reliée : sens choisi dans le formulaire (ou recherche) appliqué après l'enregistrement
@@ -284,6 +288,7 @@ function vocabForm(c, sel) {
     }
     const nc = newCard(sel.value, terms, examples, tagList, pos, lg.target);
     if (imgF) { const im = imgF.get(); if (im) nc.image = im; }   // étape 49
+    if (rdEd) rdEd.apply(nc);   // étape 90
     state.cards.push(nc);
     return { added: [nc.id], dict: dictOpts(nc.id), img: !!(imgF && imgF.proposeAsked()) };
   };

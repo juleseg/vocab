@@ -244,6 +244,7 @@ async function parseBulk(text, targetId, lg, map, onProgress) {
         if (p.length === 2) e.text = v; else if (v) e.tr[p[2]] = v;
       }
     });
+    if (typeof Lecture !== "undefined") row.rd = Lecture.splitTerms(row.terms);   // étape 90 : « 行く[いく] » → mot 行く + lecture いく
     if (tgCol < 0 || !row.terms[lg.target]) { res.invalid.push({ lineNo, raw: line, reason: t("bulk.err.target", { lang: langName(lg.target) }) }); continue; }
     // Au moins une traduction : langue d'appui, ou autre langue (gardée, cachée ; la carte est alors « à compléter », étape 31).
     if (!Object.keys(row.terms).some(c => c !== lg.target && row.terms[c])) {
@@ -567,7 +568,7 @@ async function runBulkImport(opts, r, nReplace, lg) {
         state.cards.push(nc); batchIds.push(nc.id); nAdd++;
       } else if (row.card) {
         const c = row.card;
-        undo.push([c, { terms: Object.assign({}, c.terms), pos: Object.assign({}, c.pos), examples: c.examples, example: c.example, tags: c.tags, own: c.own }]);
+        undo.push([c, { terms: Object.assign({}, c.terms), pos: Object.assign({}, c.pos), examples: c.examples, example: c.example, tags: c.tags, own: c.own, reading: c.reading }]);
         const snap = Dict.track(c);                     // dictionnaire commun (étape 36)
         // Colonnes importées : remplacent le contenu existant ; progression conservée
         row.set.forEach(k => {
@@ -576,10 +577,12 @@ async function runBulkImport(opts, r, nReplace, lg) {
           else if (isPosField(k)) { const code = k.slice(4); c.pos = Object.assign({}, c.pos); if (row.pos[code]) c.pos[code] = row.pos[code]; else delete c.pos[code]; }
           else { const p = k.split(":"), e = row.ex[p[1]] || { text: "", tr: {} }; setExPart(c, p[1], p[2] || null, p[2] ? e.tr[p[2]] : e.text, p[1] === lg.target); }
         });
+        if (row.rd && typeof Lecture !== "undefined") Object.keys(row.rd).forEach(L => { Lecture.set(c, L, row.rd[L]); ClAuto.unmark(c, readField(L)); });   // étape 90 : lecture importée = celle de l'utilisateur
         Dict.changed(c, snap);                          // valeurs remplacées : commun rempli ou proposition
         nRep++;
       } else {
         const nc = newCard(listId, row.terms, normExamples(row.ex), row.tags, row.pos, lg.target);
+        if (row.rd && typeof Lecture !== "undefined") Lecture.adopt(nc, row.rd);   // étape 90
         state.cards.push(nc); batchIds.push(nc.id); nAdd++;
       }
     });
