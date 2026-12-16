@@ -105,11 +105,10 @@ const Moments = (() => {
   // Lance la micro-session « 2 minutes » (5 cartes à réviser).
   function startMicro() {
     const cfg = momMicroCfg(), now = Date.now(), lgs = langsByList();
-    const pool = shuffle(sessionPool(cfg)).slice(0, MOM_MICRO);
-    const queue = pool.map(c => {
-      const ls = sessionLangs(c, cfg, now, lgs.get(c.listId));
-      const L = ls[Math.floor(Math.random() * ls.length)] || primaryLang(c);
-      return { id: c.id, lang: L, dir: momDir(cfg, L) };
+    // Étape 93 : mots en retard et à revoir avant les nouvelles cartes (NewCap.order, js/paliers.js)
+    const queue = NewCap.order(sessionPool(cfg), c => sessionLangs(c, cfg, now, lgs.get(c.listId))).slice(0, MOM_MICRO).map(x => {
+      const L = x.L || primaryLang(x.c);
+      return { id: x.c.id, lang: L, dir: momDir(cfg, L) };
     });
     if (!queue.length) { toast(t("mom.microNone")); return false; }
     momRun(queue, "micro");

@@ -42,14 +42,18 @@ function cardMatches(c, q) {
   return normText(cardSearchText(c) + " " + c.tags.join(" ")).includes(q);
 }
 // À réviser : une unité par langue étudiée (étape 37) ; vue de statistiques (Leitner.unit) : sa seule langue.
-function dueCount(cards, now) { now = now || Date.now(); return cards.reduce((n, c) => n + (Leitner.isUnit(c) ? (Leitner.isDue(c, now) ? 1 : 0) : Leitner.dueLangs(c, now).length), 0); }
-// À réviser par langue étudiée : { <langue>: n }.
-function dueByLang(cards, now) {
-  now = now || Date.now();
-  const o = {};
-  cards.forEach(c => Leitner.dueLangs(c, now).forEach(L => { o[L] = (o[L] || 0) + 1; }));
-  return o;
+// Étape 93 : nouvelles cartes comptées jusqu'à la place libre de leur langue seulement (NewCap, js/paliers.js).
+function dueUnits(cards, now) {
+  const out = [];
+  cards.forEach(c => {
+    if (Leitner.isUnit(c)) { if (Leitner.isDue(c, now)) out.push({ c, L: c.unitLang }); }
+    else Leitner.dueLangs(c, now).forEach(L => out.push({ c, L }));
+  });
+  return out;
 }
+function dueCount(cards, now) { return NewCap.capDue(dueUnits(cards, now || Date.now())).total; }
+// À réviser par langue étudiée : { <langue>: n }.
+function dueByLang(cards, now) { return NewCap.capDue(dueUnits(cards, now || Date.now())).byLang; }
 
 // --- Dossiers repliés (sur cet appareil) ---
 function collapsedKey() { return CONFIG.LS_USER_PREFIX + "collapsed:" + (Storage.getUser() || ""); }

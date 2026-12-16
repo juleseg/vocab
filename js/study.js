@@ -88,7 +88,7 @@ function openStudyLangs(kind, id) {
     const hd = el("div", "t1", langName(L));
     if (x.main) hd.appendChild(el("span", "study-tag", t("study.main")));
     m.appendChild(hd);
-    const due = cards.reduce((n, c) => n + (Leitner.dueLangs(c, now).includes(L) ? 1 : 0), 0);
+    const due = NewCap.capDue(cards.filter(c => Leitner.dueLangs(c, now).includes(L)).map(c => ({ c, L }))).total;   // étape 93 : paliers
     const gaps = studyGapCount(cards.filter(isVocab), L);
     let sub = t("study.langDue", { n: due }) + (gaps ? " · " + t("study.langGaps", { n: gaps }) : "");
     if (kind === "folder") sub += " · " + t("study.listsN", { n: x.lists });

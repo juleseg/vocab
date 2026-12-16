@@ -292,6 +292,16 @@ function renderSessionConfig(root) {
     else startN.textContent = t("rc.start.n", { n: Math.min(limit(), pool.length) });
   };
   paintCount();
+  // Étape 93 : mots en retard / à revoir / nouveaux du périmètre (les premiers passent toujours avant les nouveaux)
+  let mixLine = null;
+  if (cfg.onlyDue && pool.length && whichOn && !isEarMode(cfg.mode) && cfg.mode !== "gender") {
+    const n = NewCap.tally(NewCap.order(pool, c => sessionLangs(c, cfg, ctx.now, ctx.lgs.get(c.listId))));
+    const bits = [];
+    if (n.late) bits.push(t("nc.late", { n: n.late }));
+    if (n.due) bits.push(t("nc.due", { n: n.due }));
+    if (n.new) bits.push(t("nc.new", { n: n.new }));
+    if (bits.length) { mixLine = el("div", "hint rc-nc", bits.join(" · ")); mixLine.id = "rcNc"; }
+  }
   start.addEventListener("click", () => {
     if (cnt) cfg.count = clampInt(cnt.value, 1, 500, state.settings.sessionSize);
     if ((cfg.scope === "lists" && !cfg.listIds.length) || (cfg.scope === "tags" && !cfg.tags.length) ||
@@ -303,6 +313,7 @@ function renderSessionConfig(root) {
     if (!startSession()) toast(t("review.none"));
   });
   root.appendChild(start);
+  if (mixLine) root.appendChild(mixLine);   // étape 93
   root.appendChild(opts);
 }
 

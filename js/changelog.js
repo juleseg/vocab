@@ -9,6 +9,17 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "93", date: "2026-12-16",
+    points: {
+      ko: ["새 카드를 단계별로 배울 수 있어요: 설정 → 복습에서 한 번에 학습할 카드 수를 정하면, 카드를 익힐 때마다 새 카드가 들어옵니다.",
+           "복습할 때 밀린 카드와 많이 익힌 카드가 새 카드보다 먼저 나옵니다."],
+      fr: ["Nouvelles cartes par paliers : dans Réglages → Réviser, choisis combien de cartes apprendre à la fois ; les suivantes arrivent quand tu en as acquis.",
+           "En révision, les mots en retard et les mots les plus avancés passent toujours avant les nouveaux."],
+      en: ["New cards in stages: in Settings → Review, choose how many cards to learn at a time; more come in as you learn them.",
+           "When reviewing, overdue and well-known words always come before new ones."]
+    }
+  },
+  {
     version: "92", date: "2026-11-30",
     points: {
       ko: ["작은 개선과 수정"],

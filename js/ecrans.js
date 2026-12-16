@@ -72,6 +72,7 @@ const ECR_FIND = [
   { id: "learn", k: "ecr.sec.learn", sec: "learn", el: "#sec-learn" },
   { id: "goal", k: "settings.dailyGoal", sec: "learn", el: "#setDailyGoal" },
   { id: "size", k: "settings.sessionSize", sec: "learn", el: "#setSessionSize" },
+  { id: "newcap", k: "nc.label", sec: "learn", el: "#setNewCap" },   // étape 93
   { id: "rhythm", k: "fsrs.rhythm", sec: "learn", el: "#reviewCard" },
   { id: "audio", k: "audio.title", sec: "learn", el: "#audioCard" },
   { id: "auditory", k: "aud.title", sec: "learn", el: "#audLearnCard" },

@@ -52,6 +52,7 @@ function sessionLangs(c, cfg, now, lg, stage) {
     if (cfg.scope === "lang" && L !== cfg.lang) return;
     if ((cfg.scope === "hard" || cfg.scope === "pairs") && !Hard.inScope(c, L, "hard") && !Hard.inScope(c, L, "pairs")) return;   // « Mots difficiles » (étape 57 ; étape 73 : ratés ET qui se ressemblent, une seule portée)
     if (cfg.onlyDue && cfg.scope !== "pairs" && cfg.scope !== "hard" && cfg.mode !== "gender" && !isEarMode(cfg.mode) && !Leitner.isDue(c, now, L)) return;   // paires : les deux mots sont toujours là ; « le / la ? » (étape 60) et l'oreille et la bouche (étape 69) : tout le périmètre
+    if (cfg.onlyDue && cfg.scope !== "pairs" && cfg.scope !== "hard" && cfg.mode !== "gender" && !isEarMode(cfg.mode) && !NewCap.allow(c, L, cfg, stage)) return;   // nouvelles cartes par paliers (étape 93, js/paliers.js)
     if (stage !== "base" && arr(cfg.langs).length && !cfg.langs.includes(L)) return;
     // Dictée / Prononciation (étape 46) : mot ou phrase à écouter / dire dans L (dictée : voix de L nécessaire)
     if (!stage && isListenMode(cfg.mode) && !lisKinds(c, L, cfg.mode, cfg.listenKind, i === 0 ? lg : studyLg(L)).length) return;
@@ -209,10 +210,11 @@ function sessionQueue(cfg, count) {
     queue = [];
     shuffle(units).forEach(u => { if (queue.length < count) queue.push(...u); });
   } else {
-    queue = shuffle(all).slice(0, count).map(c => {
-      const ls = sessionLangs(c, cfg, now, lgs.get(c.listId));
-      return mk(c, ls[Math.floor(Math.random() * ls.length)] || primaryLang(c));   // une seule langue par carte
-    });
+    // Étape 93 : mots en retard, puis à revoir (boîtes les plus avancées d'abord), puis nouvelles cartes (NewCap.order,
+    // js/paliers.js) ; une seule langue par carte (déjà vue de préférence). File mélangée seulement à l'intérieur de chaque groupe.
+    const ordered = NewCap.order(all, c => sessionLangs(c, cfg, now, lgs.get(c.listId))).slice(0, count);
+    const grp = k => shuffle(ordered.filter(x => x.kind === k));
+    queue = grp("late").concat(grp("due"), grp("new")).map(x => mk(x.c, x.L || primaryLang(x.c)));
   }
   return queue;
 }

@@ -439,3 +439,8 @@ ruby.rd > rt.rd-t { font-size: .5em; line-height: 1.2; font-weight: 400; color: 
 .cpi-ok{font-size:14px;font-weight:600;color:var(--accent)}
 .cpi-hint{margin:8px 0 4px}
 .cpi-ta{width:100%;box-sizing:border-box;font-size:14px;line-height:1.4;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+
+/* === NOUVELLES CARTES PAR PALIERS (ÉTAPE 93) === */
+#setNewCap{min-height:44px}
+#newCapState .nc-line{margin-top:2px}
+.rc-nc{text-align:center;margin:-4px 0 12px}

@@ -7,6 +7,7 @@ function renderSettings() {
   if (document.activeElement !== inp) inp.value = state.settings.sessionSize;
   const gi = $("#setDailyGoal");
   if (document.activeElement !== gi) gi.value = Streak.goal();
+  NewCap.renderSetting();   // nouvelles cartes par paliers (étape 93, js/paliers.js)
   $("#accountInfo").textContent = t("account.info", { id: Storage.getUser() || "" });
   $("#adminCard").hidden = !(auth.mode === "supabase" && Mod.any());   // étape 66 : admin, ou modérateur avec au moins une case
   $("#appVersion").textContent = t("settings.version", { v: APP_VERSION });

@@ -61,6 +61,7 @@ function defaultSettings(target, support) {
     defaultTarget: tg, defaultSupport: [],                                             // anciens champs, ignorés
     audio: { auto: true, langs: "target", learn: normAudLearn(null) },                 // learn : apprentissage auditif (étape 55)
     dailyGoal: 10, privacy: defaultPrivacy(),
+    newCap: 0,                                                                         // nouvelles cartes par paliers, 0 = toutes (étape 93)
     games: normGames(null),                                                            // jeux (étape 42)
     listen: { slow: false },                                                           // dictée : lecture lente (étape 46)
     retention: FSRS_RET.def,                                                           // FSRS : taux de rétention visé (étape 47)
@@ -451,6 +452,7 @@ function normalizeData(raw) {
       audio: { auto: au.auto !== false, langs: ["target", "support", "both"].includes(au.langs) ? au.langs : "target",
         learn: normAudLearn(au.learn) },   // apprentissage auditif (étape 55)
       dailyGoal: clampInt(s.dailyGoal, 5, 100, 10),
+      newCap: clampInt(s.newCap, 0, 1000, 0),   // nouvelles cartes par paliers (étape 93, js/paliers.js) : 0 = toutes tout de suite
       privacy: normPrivacy(s.privacy),
       games: normGames(s.games),  // jeux d'entraînement (étape 42)
       listen: { slow: !!(s.listen && s.listen.slow === true) },   // dictée : lecture lente (étape 46)
