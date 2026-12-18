@@ -171,7 +171,7 @@ Object.assign(I18N.ko, {
   "ni.denied.title": "알림이 차단되어 있어요",
   "ni.denied.text": "브라우저에서 이 사이트의 알림이 거부되었어요. 앱이 다시 물어볼 수 없으니 설정에서 직접 허용해야 해요.",
   "ni.denied.ios": "iPhone / iPad: 설정 → 알림 → Vocab → 알림 허용.",
-  "ni.denied.android": "Android (Chrome): ⋮ → 설정 → 사이트 설정 → 알림에서 juleseg.github.io를 허용하세요 (또는 Vocab 아이콘을 길게 눌러 앱 정보 → 알림).",
+  "ni.denied.android": "Android (Chrome): ⋮ → 설정 → 사이트 설정 → 알림에서 vocab.nuagepean.fr를 허용하세요 (또는 Vocab 아이콘을 길게 눌러 앱 정보 → 알림).",
   "ni.denied.desktop": "컴퓨터: 주소 왼쪽의 아이콘을 클릭 → 알림 → 허용.",
   "ni.denied.after": "그다음 앱을 다시 열고 설정 → 알림 → 켜기를 누르세요.",
   "ni.def.title": "알림을 켜 주세요 🔔",

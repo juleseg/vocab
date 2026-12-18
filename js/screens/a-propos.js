@@ -4,7 +4,7 @@
 // Ouvert depuis les Réglages (carte « À propos ») et depuis le bouton ⓘ de l'en-tête (#a-propos).
 // Nom et version de l'appli, « Revoir le tutoriel » (affiché seulement quand le tutoriel existe : étape 40),
 // partage de l'appli (Partager / Copier le lien / QR code), puis toutes les nouveautés (js/changelog.js).
-const APP_URL = "https://juleseg.github.io/vocab/";
+const APP_URL = "https://vocab.nuagepean.fr/";
 
 // Points d'une entrée dans la langue de l'interface (sinon français, anglais, coréen).
 function changelogPoints(e) {

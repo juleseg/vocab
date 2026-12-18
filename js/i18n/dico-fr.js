@@ -171,7 +171,7 @@ Object.assign(I18N.fr, {
   "ni.denied.title": "Notifications bloquées",
   "ni.denied.text": "Les notifications sont refusées pour ce site dans le navigateur. L'appli ne peut plus les redemander : il faut les autoriser dans les réglages.",
   "ni.denied.ios": "iPhone / iPad : Réglages → Notifications → Vocab → Autoriser les notifications.",
-  "ni.denied.android": "Android (Chrome) : touche ⋮ → Paramètres → Paramètres des sites → Notifications, puis autorise juleseg.github.io (ou appui long sur l'icône Vocab → Infos sur l'appli → Notifications).",
+  "ni.denied.android": "Android (Chrome) : touche ⋮ → Paramètres → Paramètres des sites → Notifications, puis autorise vocab.nuagepean.fr (ou appui long sur l'icône Vocab → Infos sur l'appli → Notifications).",
   "ni.denied.desktop": "Ordinateur : clique sur l'icône à gauche de l'adresse → Notifications → Autoriser.",
   "ni.denied.after": "Ensuite, rouvre l'appli et touche Réglages → Notifications → Activer.",
   "ni.def.title": "Active les notifications 🔔",

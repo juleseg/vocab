@@ -171,7 +171,7 @@ Object.assign(I18N.en, {
   "ni.denied.title": "Notifications are blocked",
   "ni.denied.text": "Notifications are blocked for this site in the browser. The app can't ask again: you need to allow them in the settings.",
   "ni.denied.ios": "iPhone / iPad: Settings → Notifications → Vocab → Allow Notifications.",
-  "ni.denied.android": "Android (Chrome): tap ⋮ → Settings → Site settings → Notifications, then allow juleseg.github.io (or long-press the Vocab icon → App info → Notifications).",
+  "ni.denied.android": "Android (Chrome): tap ⋮ → Settings → Site settings → Notifications, then allow vocab.nuagepean.fr (or long-press the Vocab icon → App info → Notifications).",
   "ni.denied.desktop": "Computer: click the icon left of the address → Notifications → Allow.",
   "ni.denied.after": "Then reopen the app and tap Settings → Notifications → Turn on.",
   "ni.def.title": "Turn on notifications 🔔",
