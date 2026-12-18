@@ -1,0 +1,13 @@
+# À coller dans TrueNAS : Applications → Découvrir des applications → ⋮ → Installer via YAML, nom « vocab-outils ».
+services:
+  outils:
+    image: alpine:3.21
+    container_name: vocab-outils
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - /mnt/MainPool/apps/vocab:/vocab
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["sh", "-c", "apk add --no-cache bash git openssl postgresql17-client curl jq docker-cli docker-cli-compose tzdata && echo PRET && sleep infinity"]

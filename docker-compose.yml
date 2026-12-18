@@ -1,0 +1,202 @@
+# Vocab auto-hébergé sur le TrueNAS : Supabase réduit (base, connexion, API, fichiers, fonctions) + site.
+# Lancé depuis l'app TrueNAS « vocab-outils » :  cd /vocab/deploy && docker compose --env-file /vocab/secrets/.env up -d
+# Dossier hôte : /mnt/MainPool/apps/vocab (variable VOCAB_DIR dans .env).
+# Un seul port publié : WEB_PORT (site + API), à brancher sur le tunnel Cloudflare.
+
+name: vocab
+
+services:
+
+  db:
+    container_name: vocab-db
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${DB_HOST_PORT}:5432
+    volumes:
+      - ${VOCAB_DIR}/deploy/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ${VOCAB_DIR}/deploy/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ${VOCAB_DIR}/db/data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 300s
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_EXP: ${JWT_EXPIRY}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+
+  auth:
+    container_name: vocab-auth
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${API_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: ${JWT_EXPIRY}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${API_URL}/auth/v1
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      # Les comptes Vocab utilisent un identifiant (adresse fictive) : pas de courriel de confirmation.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_SMTP_ADMIN_EMAIL: admin@nuagepean.fr
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "0"
+
+  rest:
+    container_name: vocab-rest
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY}
+    command: ["postgrest"]
+
+  storage:
+    container_name: vocab-storage
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+      start_period: 10s
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_PUBLIC_URL: ${API_URL}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: 52428800
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: 7200
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: stub
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - ${VOCAB_DIR}/storage:/var/lib/storage
+
+  functions:
+    container_name: vocab-functions
+    image: supabase/edge-runtime:v1.79.2
+    mem_limit: 1g
+    restart: unless-stopped
+    volumes:
+      - ${VOCAB_DIR}/deploy/functions:/home/deno/functions:ro
+      - deno-cache:/root/.cache/deno
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SUPABASE_URL: http://web:8000
+      SUPABASE_PUBLIC_URL: ${API_URL}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      VERIFY_JWT: "false"
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      VAPID_SUBJECT: ${VAPID_SUBJECT}
+      PUSH_CRON_SECRET: ${PUSH_CRON_SECRET}
+      APP_URL: ${SITE_URL}/
+    command: ["start", "--user-worker-request-idle-timeout", "150000", "--event-worker", "/home/deno/functions/main/events", "--main-service", "/home/deno/functions/main"]
+
+  # Site (copie de la branche main du dépôt, mise à jour toutes les 5 min par « site-sync ») + passerelle de l'API.
+  web:
+    container_name: vocab-web
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - ${WEB_PORT}:8000
+    depends_on:
+      - auth
+      - rest
+      - storage
+      - functions
+    environment:
+      SITE_HOST: ${SITE_HOST}
+      API_HOST: ${API_HOST}
+    volumes:
+      - ${VOCAB_DIR}/deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${VOCAB_DIR}/site:/usr/share/nginx/site:ro
+      - ${VOCAB_DIR}/secrets/config.js:/usr/share/nginx/config.js:ro
+
+  site-sync:
+    container_name: vocab-site-sync
+    image: alpine/git:latest
+    restart: unless-stopped
+    volumes:
+      - ${VOCAB_DIR}/site:/site
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        git config --global --add safe.directory /site
+        while true; do
+          if [ -d /site/.git ]; then git -C /site fetch -q --depth 1 origin main && git -C /site reset -q --hard origin/main;
+          else git clone -q --depth 1 -b main https://github.com/juleseg/vocab /site; fi
+          sleep 300
+        done
+
+  # Sauvegarde quotidienne de toute la base (03:30, heure de Paris) dans /mnt/MainPool/apps/vocab/dumps/daily.
+  # Les fichiers de plus de 14 jours sont retirés par le script scripts/daily-backup.sh.
+  db-backup:
+    container_name: vocab-db-backup
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Paris
+    volumes:
+      - ${VOCAB_DIR}/dumps:/dumps
+      - ${VOCAB_DIR}/deploy/scripts/daily-backup.sh:/daily-backup.sh:ro
+    entrypoint: ["/bin/bash", "/daily-backup.sh"]
+
+volumes:
+  db-config:
+  deno-cache:
