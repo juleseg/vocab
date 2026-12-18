@@ -4,9 +4,9 @@
 //   MODE "maintenance" : page « maintenance en cours », l'appli ne démarre pas (aucune écriture dans l'ancienne base).
 //   MODE "moved"       : page « Vocab a déménagé » + redirection automatique vers la nouvelle adresse.
 (function () {
-  var MODE = "maintenance";
+  var MODE = "off"; // "off" | "maintenance" | "moved"
   var NEW_URL = "https://vocab.nuagepean.fr/";
-  if (!/github\.io$/.test(location.hostname)) return;
+  if (MODE === "off" || !/github\.io$/.test(location.hostname)) return;
 
   var lang = (navigator.language || "fr").slice(0, 2);
   var T = {
