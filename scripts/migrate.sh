@@ -138,5 +138,13 @@ verify)
   dst -At -c "$COUNT_SQL" > $D/counts-truenas.txt
   if diff $D/counts-cloud.txt $D/counts-truenas.txt; then echo "IDENTIQUE : $(wc -l < $D/counts-cloud.txt) tables, mêmes nombres de lignes."; else echo "DIFFÉRENCES ci-dessus (< cloud, > TrueNAS)."; fi
   ;;
-*) echo "usage: migrate.sh dump|restore|files|verify"; exit 1;;
+all)
+  # Tout d'un coup : demande les deux secrets au début (rien n'est affiché ni enregistré), puis copie complète.
+  read -r -s -p "Mot de passe de la base Supabase cloud : " SRC_PW; echo
+  read -r -s -p "Clé secrète (sb_secret_… ou service_role) du Supabase cloud : " SRC_KEY; echo
+  export SRC_PW SRC_KEY
+  for step in dump restore files verify; do echo "===== $step ====="; bash "$0" $step 2>&1 | tee -a $D/all.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "ARRÊT à l'étape $step"; exit 1; }; done
+  echo "===== COPIE TERMINÉE ====="
+  ;;
+*) echo "usage: migrate.sh all|dump|restore|files|verify"; exit 1;;
 esac
