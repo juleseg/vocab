@@ -482,3 +482,10 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 }
 .inst-ad .inst-ad-on b { color: #1f7a3a; }
 .inst-ad #instAdToggle { margin-top: 8px; }
+
+/* Étape 96 : bouton 👁 pour afficher le mot de passe (js/compte-email.js) */
+.pwd-wrap { position: relative; }
+.pwd-wrap .input { padding-right: 48px; width: 100%; box-sizing: border-box; }
+.pwd-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
+  border: none; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; border-radius: 8px; padding: 0; }
+.pwd-eye:focus-visible { outline: 2px solid currentColor; }

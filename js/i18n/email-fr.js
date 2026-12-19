@@ -50,5 +50,7 @@ Object.assign(I18N.fr, {
   "mail.cxl.title": "Mot de passe changé",
   "mail.cxl.text": "Le mot de passe de « {id} » a été changé ailleurs. Saisis le nouveau pour reprendre la synchro. Ce que tu as fait hors connexion est gardé sur cet appareil.",
   "mail.cxl.label": "Nouveau mot de passe",
-  "mail.admin.hasEmail": "Ce compte a une adresse e-mail : son propriétaire utilise « Mot de passe oublié ? » sur l'écran de connexion."
+  "mail.admin.hasEmail": "Ce compte a une adresse e-mail : son propriétaire utilise « Mot de passe oublié ? » sur l'écran de connexion.",
+  "mail.showPwd": "Afficher le mot de passe",
+  "mail.hidePwd": "Masquer le mot de passe"
 });

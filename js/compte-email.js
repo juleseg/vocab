@@ -32,12 +32,27 @@ const MailAuth = (() => {
   const fail = e => authError(errKey(sbErrKind(e)));
 
   // --- Champs ---
+  // Champ mot de passe avec un bouton 👁 pour l'afficher ou le masquer (étape 96). Renvoie le bloc (champ + bouton).
   function pwdInput(value, onInput, ac) {
+    const wrap = el("div", "pwd-wrap");
     const i = el("input", "input");
     i.type = "password"; i.value = value || ""; i.autocomplete = ac || "new-password"; i.spellcheck = false;
     i.setAttribute("autocapitalize", "off"); i.setAttribute("autocorrect", "off");
     i.addEventListener("input", () => onInput(i.value));
-    return i;
+    const eye = el("button", "pwd-eye", "👁");
+    eye.type = "button";
+    const sync = () => {
+      const shown = i.type === "text";
+      eye.textContent = shown ? "🙈" : "👁";
+      eye.setAttribute("aria-label", t(shown ? "mail.hidePwd" : "mail.showPwd"));
+      eye.title = t(shown ? "mail.hidePwd" : "mail.showPwd");
+      eye.setAttribute("aria-pressed", shown ? "true" : "false");
+    };
+    eye.addEventListener("mousedown", e => e.preventDefault());   // le champ garde le curseur
+    eye.addEventListener("click", () => { i.type = i.type === "password" ? "text" : "password"; sync(); });
+    sync();
+    wrap.append(i, eye);
+    return wrap;
   }
   function mailInput(value, onInput) {
     const i = el("input", "input");

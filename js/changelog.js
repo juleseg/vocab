@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "96", date: "2026-12-19",
+    points: {
+      ko: ["비밀번호 칸의 👁 버튼으로 입력한 비밀번호를 볼 수 있어요."],
+      fr: ["Bouton 👁 dans les champs de mot de passe pour afficher ce que tu tapes."],
+      en: ["👁 button in password fields to show what you type."]
+    }
+  },
+  {
     version: "95", date: "2026-12-19",
     points: {
       ko: ["이제 이메일과 비밀번호로 로그인해요. 비밀번호를 잊으면 이메일로 6자리 코드(15분 동안 유효)를 받아 새 비밀번호를 정할 수 있어요.", "예전 계정은 마지막으로 아이디와 PIN으로 로그인한 뒤 이메일 주소와 비밀번호를 추가해요."],
