@@ -66,11 +66,29 @@ services:
       GOTRUE_JWT_ISSUER: ${API_URL}/auth/v1
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
-      # Les comptes Vocab utilisent un identifiant (adresse fictive) : pas de courriel de confirmation.
-      GOTRUE_MAILER_AUTOCONFIRM: "true"
       GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
-      GOTRUE_SMTP_ADMIN_EMAIL: admin@nuagepean.fr
-      GOTRUE_RATE_LIMIT_EMAIL_SENT: "0"
+      # Étape 95 : vrais e-mails. Codes à 6 chiffres (création du compte, mot de passe oublié, ajout de l'e-mail
+      # d'un ancien compte), valables 15 min, envoyés par Gmail (nuagepean@gmail.com, mot de passe d'application
+      # « Vocab » dans secrets/.env, SMTP_PASS, écrit par scripts/set-smtp.sh). Modèles : dossier mail/ (servi par web).
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_OTP_EXP: "900"
+      GOTRUE_MAILER_OTP_LENGTH: "6"
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "false"
+      GOTRUE_PASSWORD_MIN_LENGTH: "8"
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-465}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-nuagepean@gmail.com}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${MAIL_FROM:-nuagepean@gmail.com}
+      GOTRUE_SMTP_SENDER_NAME: Vocab
+      GOTRUE_SMTP_MAX_FREQUENCY: 60s
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "60"
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Vocab : ton code / your code / 인증 코드"
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Vocab : nouveau mot de passe / new password / 새 비밀번호"
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: "Vocab : confirme ton e-mail / confirm your e-mail / 이메일 확인"
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://web:8000/mail/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://web:8000/mail/recovery.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://web:8000/mail/email_change.html
 
   rest:
     container_name: vocab-rest
@@ -163,6 +181,7 @@ services:
       - ${VOCAB_DIR}/deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${VOCAB_DIR}/site:/usr/share/nginx/site:ro
       - ${VOCAB_DIR}/secrets/config.js:/usr/share/nginx/config.js:ro
+      - ${VOCAB_DIR}/deploy/mail:/usr/share/nginx/mail:ro
 
   site-sync:
     container_name: vocab-site-sync

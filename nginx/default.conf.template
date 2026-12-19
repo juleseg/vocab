@@ -56,6 +56,8 @@ server {
   if ($request_method = OPTIONS) { set $preflight 1; }
 
   location = / { return 200 "vocab api ok\n"; }
+  # Modèles des e-mails de GoTrue (étape 95), lus par auth à l'intérieur de la pile (http://web:8000/mail/…).
+  location /mail/ { root /usr/share/nginx; default_type text/html; }
 
   location /auth/v1/ {
     if ($preflight) { add_header Access-Control-Allow-Origin "*"; add_header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"; add_header Access-Control-Allow-Headers $cors_req_headers; add_header Access-Control-Max-Age 86400; return 204; }
