@@ -31,5 +31,5 @@ functions (edge-runtime : send-push, backup), web (nginx : site + passerelle API
 GoTrue (service auth) envoie les codes à 6 chiffres (création de compte, mot de passe oublié, e-mail ajouté à un ancien
 compte ; valables 15 min) par Gmail : compte nuagepean@gmail.com, mot de passe d'application « Vocab » dans
 `/vocab/secrets/.env` (SMTP_PASS), saisi avec `sh /vocab/deploy/scripts/set-smtp.sh` (jamais dans git).
-Modèles des e-mails : dossier `mail/` (FR, EN, KO dans le même message). SQL de la base : `db/etape-95.sql`
-(`docker exec -i vocab-db psql -U postgres -v ON_ERROR_STOP=1 < /vocab/deploy/db/etape-95.sql`, relançable).
+Modèles des e-mails : dossier `mail/` (FR, EN, KO dans le même message). SQL de la base : `sql/etape95.sql`
+(`docker exec -i vocab-db psql -U postgres -v ON_ERROR_STOP=1 < /vocab/deploy/sql/etape95.sql`, relançable).
