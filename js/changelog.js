@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "94", date: "2026-12-19",
+    points: {
+      ko: ["Vocab은 이제 설치된 앱으로만 사용해요: 브라우저에서 열면 « 앱 설치하기 » 버튼과 기기별 설치 방법이 나와요."],
+      fr: ["Vocab s'utilise maintenant comme une appli installée : dans le navigateur, un bouton « Installer l'appli » et les étapes pour ton appareil s'affichent."],
+      en: ["Vocab is now used as an installed app: in the browser, an « Install the app » button and the steps for your device are shown."]
+    }
+  },
+  {
     version: "93", date: "2026-12-16",
     points: {
       ko: ["새 카드를 단계별로 배울 수 있어요: 설정 → 복습에서 한 번에 학습할 카드 수를 정하면, 카드를 익힐 때마다 새 카드가 들어옵니다.",

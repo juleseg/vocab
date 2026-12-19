@@ -19,6 +19,7 @@
 // Script SQL absent : « Lancez le script SQL de l'étape 48 ».
 // Étape 81 : « Par version » = lignes à toucher → appareils restés sur cette version (js/screens/admin-version-devices.js, rvd*).
 // Étape 88 : carte « Version minimale acceptée » (js/screens/admin-versionmin.js, vmAdCard), entre l'état et « Nouveautés visibles ».
+// Étape 94 : carte « Installation obligatoire » (js/screens/admin-installer.js, instAdCard), juste après.
 const rlNews = { loaded: false, missing: false, err: "", value: null, mode: "all", n: 10, busy: false };
 const rls = { started: false, loading: false, err: "", missing: false, data: null, calc: null, busy: false, mand: null, mandTouched: false };
 
@@ -211,6 +212,9 @@ function npReleaseTab(root) {
 
   // --- Version minimale acceptée par le serveur (étape 88, js/screens/admin-versionmin.js) ---
   if (typeof vmAdCard === "function") vmAdCard(root);
+
+  // --- Installation obligatoire (étape 94, js/screens/admin-installer.js) ---
+  if (typeof instAdCard === "function") instAdCard(root);
 
   // --- Nouveautés visibles (étape 50) ---
   rlNewsCard(root);
