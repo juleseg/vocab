@@ -10,7 +10,9 @@
   var NEW_URL = "https://vocab.nuagepean.fr/";
   if (MODE === "off" || !/github\.io$/.test(location.hostname)) return;
 
-  var lang = (navigator.language || "fr").slice(0, 2);
+  // Langue : ?lang=fr|en|ko (sélecteur en haut de la page), sinon celle du navigateur.
+  var qm = /[?&]lang=(fr|en|ko)/.exec(location.search);
+  var lang = qm ? qm[1] : (navigator.language || "fr").slice(0, 2);
   var T = {
     fr: {
       maintenance: ["Maintenance en cours", "Vocab déménage sur un nouveau serveur. L'appli revient dans quelques heures à une nouvelle adresse : vocab.nuagepean.fr. Tes cartes et ta progression sont gardées ; il faudra seulement te reconnecter (identifiant + code) à la nouvelle adresse."],
@@ -85,7 +87,12 @@
       old: "This old address is no longer used."
     }
   };
-  var t = T[lang] || T.fr;
+  if (!T[lang]) lang = "fr";
+  var t = T[lang];
+  var NAMES = { fr: "Français", en: "English", ko: "한국어" };
+  var langBar = '<nav class="langs">' + ["fr", "en", "ko"].map(function (l) {
+    return '<a href="?lang=' + l + '" lang="' + l + '"' + (l === lang ? ' class="on" aria-current="true"' : "") + ">" + NAMES[l] + "</a>";
+  }).join("") + "</nav>";
 
   var css =
     "<style>body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f4f6fb;color:#1c2333;line-height:1.5}" +
@@ -98,18 +105,21 @@
     ".dm .card{background:#fff;border:1px solid #dde3ef;border-radius:14px;padding:16px 18px;margin-top:16px}" +
     ".dm ol{margin:0;padding-left:1.3em}.dm li{margin:4px 0}" +
     ".dm .tip{background:#fff6dc;color:#5a4300;border-radius:10px;padding:10px 12px;font-size:.95em}" +
+    ".dm .langs{display:flex;justify-content:flex-end;gap:6px;margin-bottom:14px}" +
+    ".dm .langs a{padding:6px 12px;border-radius:999px;border:1px solid #c9d2e3;color:inherit;text-decoration:none;font-size:.9em}" +
+    ".dm .langs a.on{background:#2f5bd3;border-color:#2f5bd3;color:#fff;font-weight:700}" +
     ".dm .foot{text-align:center;font-size:.85em;opacity:.6;margin-top:22px}</style>";
 
   var html;
   if (MODE === "maintenance") {
     var m = t.maintenance;
-    html = '<div class="dm" style="text-align:center;margin-top:10vh"><div class="tip" style="font-weight:700">⚠ ' + m[0] +
+    html = '<div class="dm" style="text-align:center;margin-top:10vh">' + langBar + '<div class="tip" style="font-weight:700">⚠ ' + m[0] +
       '</div><h1>Vocab</h1><p>' + m[1] + "</p></div>";
   } else {
     var steps = function (s) {
       return "<h3>" + s[0] + "</h3><ol>" + s[1].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
     };
-    html = '<div class="dm">' +
+    html = '<div class="dm">' + langBar +
       '<span class="badge">✨ ' + t.badge + "</span>" +
       "<h1>" + t.title + "</h1><p>" + t.intro + "</p>" +
       '<a class="go" href="' + NEW_URL + '">' + t.go + " →</a>" +
@@ -119,5 +129,6 @@
       '<div class="card"><p style="margin:0">✅ ' + t.after + "</p></div>" +
       '<div class="foot">' + t.old + "</div></div>";
   }
+  document.documentElement.lang = lang;
   document.write(css + html + '<plaintext style="display:none">');
 })();
