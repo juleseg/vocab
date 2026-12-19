@@ -60,6 +60,12 @@ function sbErrKind(e) {
   if (code === "user_already_exists" || /already registered|already exists/i.test(msg)) return "exists";
   if (code === "confirm" || code === "email_not_confirmed" || /not confirmed/i.test(msg)) return "confirm";
   if (code === "same_password" || /different from the old/i.test(msg)) return "same";
+  // Étape 95 (vrais e-mails) : code faux ou expiré, mot de passe trop court, trop d'envois, adresse refusée ou déjà prise.
+  if (code === "otp_expired" || code === "otp_disabled" || /token has expired|otp.*(expired|invalid)/i.test(msg)) return "code";
+  if (code === "weak_password" || /password should be/i.test(msg)) return "weak";
+  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || e && e.status === 429 || /security purposes|rate limit/i.test(msg)) return "rate";
+  if (code === "email_exists" || /already been registered/i.test(msg)) return "mailUsed";
+  if (code === "email_address_invalid" || code === "validation_failed" || /invalid format|email address .* invalid/i.test(msg)) return "mailBad";
   return "server";
 }
 
@@ -143,6 +149,38 @@ const Supa = (() => {
     if (!d || !d.session) throw { code: "confirm" };   // confirmation par email encore activée
     return d.session;
   }
+  // --- Étape 95 : vrais e-mails (codes à 6 chiffres envoyés par GoTrue, valables 15 min) ---
+  const mailNorm = m => String(m || "").trim().toLowerCase();
+  // Ancien compte : adresse technique <identifiant>@vocab.local (connexion par identifiant + PIN).
+  function isLegacy(user) { return !!(user && /@vocab\.local$/i.test(String(user.email || ""))); }
+  async function signInEmail(mail, pwd) {
+    return ok(await withTimeout(client.auth.signInWithPassword({ email: mailNorm(mail), password: pwd }), T)).session;
+  }
+  // Création : session nulle tant que le code n'est pas saisi. Adresse déjà prise : GoTrue répond sans erreur mais
+  // sans identité (rien n'est envoyé) → { code: "email_exists" }.
+  async function signUpEmail(mail, pwd, id, lang) {
+    const d = ok(await withTimeout(client.auth.signUp({ email: mailNorm(mail), password: pwd, options: { data: { identifiant: id, lang } } }), T));
+    if (d && d.user && Array.isArray(d.user.identities) && !d.user.identities.length) throw { code: "email_exists" };
+    return d;
+  }
+  // type : "signup" (création), "recovery" (mot de passe oublié), "email_change" (e-mail ajouté à un ancien compte).
+  async function verifyCode(mail, code, type) {
+    const d = ok(await withTimeout(client.auth.verifyOtp({ email: mailNorm(mail), token: String(code || "").trim(), type }), T));
+    if (!d || !d.session) throw { code: "otp_expired" };
+    return d.session;
+  }
+  async function resendCode(mail, type) {
+    if (type === "recovery") return sendReset(mail);
+    if (type === "email_change") return setEmail(mail);
+    ok(await withTimeout(client.auth.resend({ type: "signup", email: mailNorm(mail) }), T));
+  }
+  async function sendReset(mail) { ok(await withTimeout(client.auth.resetPasswordForEmail(mailNorm(mail)), T)); }
+  async function setEmail(mail) { ok(await withTimeout(client.auth.updateUser({ email: mailNorm(mail) }), T)); }
+  // Nouveau mot de passe du compte connecté (puis « PIN à changer » retiré).
+  async function setPassword(pwd) {
+    ok(await withTimeout(client.auth.updateUser({ password: pwd }), T));
+    try { await rpc("pin_changed"); } catch (e) {}
+  }
   async function signOut() {
     try { await withTimeout(client.auth.signOut({ scope: "local" }), 5000); } catch (e) {}
     authStorage.removeItem(AUTH_KEY);
@@ -173,6 +211,7 @@ const Supa = (() => {
   }
   return {
     configured, init, client: () => client, password, session, stored, anonKey, signIn, signInPwd, signUp, signOut, setPin, readRows, writeRows,
+    isLegacy, signInEmail, signUpEmail, verifyCode, resendCode, sendReset, setEmail, setPassword,   // étape 95
     usernameExists: id => rpc("username_exists", { p_identifiant: id }),
     myProfile: () => rpc("my_profile"),
     touch: () => rpc("touch_last_seen"),

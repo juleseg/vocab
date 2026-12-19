@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "95", date: "2026-12-19",
+    points: {
+      ko: ["이제 이메일과 비밀번호로 로그인해요. 비밀번호를 잊으면 이메일로 6자리 코드(15분 동안 유효)를 받아 새 비밀번호를 정할 수 있어요.", "예전 계정은 마지막으로 아이디와 PIN으로 로그인한 뒤 이메일 주소와 비밀번호를 추가해요."],
+      fr: ["Connexion par e-mail et mot de passe. Mot de passe oublié : un code à 6 chiffres, valable 15 minutes, arrive par e-mail pour en choisir un nouveau.", "Ancien compte : connecte-toi une dernière fois avec ton identifiant et ton PIN, puis ajoute ton e-mail et un mot de passe."],
+      en: ["Sign in with your e-mail and a password. Forgot it? A 6-digit code, valid for 15 minutes, arrives by e-mail to choose a new one.", "Old account: sign in one last time with your username and PIN, then add your e-mail and a password."]
+    }
+  },
+  {
     version: "94", date: "2026-12-19",
     points: {
       ko: ["Vocab은 이제 설치된 앱으로만 사용해요: 브라우저에서 열면 « 앱 설치하기 » 버튼과 기기별 설치 방법이 나와요."],

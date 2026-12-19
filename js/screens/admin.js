@@ -160,7 +160,7 @@ function adminResetPin(a) {
       if (f.n1 !== f.n2) { toast(t("auth.err.pin2")); return false; }
       (async () => {
         try { await Supa.resetPin(a.user_id, await Supa.password(a.identifiant, f.n1)); toast(t("admin.resetDone")); Activity.log("admin_reset_pin", { target: a.identifiant }); loadAdmin(); }
-        catch (e) { toast(t("admin.err")); }
+        catch (e) { toast(t(e && e.hint === "has_email" ? "mail.admin.hasEmail" : "admin.err")); }   // étape 95 : compte avec e-mail
       })();
     } }
   ]);

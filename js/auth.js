@@ -24,7 +24,7 @@ function clearAuthForm() { const o = auth.form || {}; auth.form = { id: "", pin:
 // Messages de l'écran de connexion : gardés sous forme de clé (+ variables) et traduits à l'affichage,
 // pour suivre immédiatement un changement de langue. authError : erreur affichée dans l'écran (plus de bulle éphémère).
 function authError(key, vars) { auth.err = { key, vars: vars || null }; if (!Storage.getUser()) renderAuth(); }
-function authErrKind(kind) { authError({ net: "auth.err.net", exists: "auth.err.exists", confirm: "auth.err.confirm", same: "auth.err.same", wrong: "auth.err.wrong" }[kind] || "auth.err.server"); }
+function authErrKind(kind) { authError({ net: "auth.err.net", exists: "auth.err.exists", confirm: "auth.err.confirm", same: "auth.err.same", wrong: "auth.err.wrong", code: "mail.err.code", weak: "mail.err.weak", rate: "mail.err.rate", mailUsed: "mail.err.mailUsed", mailBad: "mail.err.mailBad" }[kind] || "auth.err.server"); }
 async function hashPin(pin, salt) {
   const txt = salt + ":" + pin;
   try {
@@ -48,7 +48,7 @@ function savePrefs() {
   try { localStorage.setItem(CONFIG.LS_PREFS, JSON.stringify({ uiLang: state.settings.uiLang, theme: state.settings.theme })); } catch (e) {}
 }
 function errText(kind) {
-  return t({ net: "auth.err.net", exists: "auth.err.exists", confirm: "auth.err.confirm", same: "auth.err.same", wrong: "auth.err.wrong" }[kind] || "auth.err.server");
+  return t({ net: "auth.err.net", exists: "auth.err.exists", confirm: "auth.err.confirm", same: "auth.err.same", wrong: "auth.err.wrong", code: "mail.err.code", weak: "mail.err.weak", rate: "mail.err.rate", mailUsed: "mail.err.mailUsed", mailBad: "mail.err.mailBad" }[kind] || "auth.err.server");
 }
 
 // Affiche l'écran de connexion. view : "loading" | "login" | "create" | "force" (nouveau PIN obligatoire) | "libError"
@@ -86,6 +86,25 @@ function authErrBox() {
   d.setAttribute("role", "alert");
   return d;
 }
+// Profil de langues du nouveau compte (étape 35 ; noms, ordre, aperçu et « ? » : étape 52, complément) :
+// 1. langue de l'appli, 2. première langue apprise, 3. sa langue d'aide facultative, puis l'aperçu d'une carte.
+// Étape 95 : fonction à part (aussi utilisée par la création de compte par e-mail, js/compte-email.js).
+function authLangBlock(f) {
+  const lb = el("div", "lx-block");
+  lb.appendChild(lxHead("h3", t("lx.title")));
+  lb.appendChild(lxField(t("lx.app"), lxAppSeg(authPickUi), t("lx.appHint")));
+  const tg = langSelect(f.target, null, v => { f.target = v; if (f.support === v) f.support = null; renderAuth(); });
+  lb.appendChild(lxField(t("lx.target"), tg, t("lx.targetHint")));
+  let pv = null;
+  const sp = langSelect(f.support || "", t("prof.none"), v => {
+    f.support = v || null;
+    const n = lxPreview(f.target, f.support); pv.replaceWith(n); pv = n;   // aperçu en direct, sans redessiner l'écran
+  }, [f.target]);
+  lb.appendChild(lxField(t("lx.help"), sp, t("lx.helpHint")));
+  pv = lxPreview(f.target, f.support);
+  lb.appendChild(pv);
+  return lb;
+}
 function renderAuth() {
   const root = $("#screen-auth");
   root.textContent = "";
@@ -103,6 +122,8 @@ function renderAuth() {
   if (auth.view === "force") { renderForcePin(root); return; }
   if (auth.view === "blocked") { renderBlocked(root); return; }
   const sbMode = auth.mode === "supabase";
+  // Étape 95 : avec le serveur, connexion par e-mail + mot de passe (js/compte-email.js).
+  if (sbMode && typeof MailAuth !== "undefined" && MailAuth.render(root)) return;
   const first = !sbMode && !auth.reg.accounts.length;
   const creating = first || auth.view === "create";
   const f = auth.form;
@@ -127,22 +148,7 @@ function renderAuth() {
   if (creating) { pin2Inp = pinInput(f.pin2, v => { f.pin2 = v; }); box.appendChild(formField(t("auth.pin2"), pin2Inp)); }
   // Profil de langues du nouveau compte (étape 35 ; noms, ordre, aperçu et « ? » : étape 52, complément) :
   // 1. langue de l'appli, 2. première langue apprise, 3. sa langue d'aide facultative, puis l'aperçu d'une carte.
-  if (langBlock) {
-    const lb = el("div", "lx-block");
-    lb.appendChild(lxHead("h3", t("lx.title")));
-    lb.appendChild(lxField(t("lx.app"), lxAppSeg(authPickUi), t("lx.appHint")));
-    const tg = langSelect(f.target, null, v => { f.target = v; if (f.support === v) f.support = null; renderAuth(); });
-    lb.appendChild(lxField(t("lx.target"), tg, t("lx.targetHint")));
-    let pv = null;
-    const sp = langSelect(f.support || "", t("prof.none"), v => {
-      f.support = v || null;
-      const n = lxPreview(f.target, f.support); pv.replaceWith(n); pv = n;   // aperçu en direct, sans redessiner l'écran
-    }, [f.target]);
-    lb.appendChild(lxField(t("lx.help"), sp, t("lx.helpHint")));
-    pv = lxPreview(f.target, f.support);
-    lb.appendChild(pv);
-    box.appendChild(lb);
-  }
+  if (langBlock) box.appendChild(authLangBlock(f));
   // Rester connecté
   const rem = el("label", "check");
   const cb = el("input"); cb.type = "checkbox"; cb.checked = rememberMe();
@@ -291,12 +297,15 @@ async function enterSupabaseRun(session, target, opts) {
       if (typeof ConnLocal !== "undefined") ConnLocal.unsure();   // profil à relire au retour d'Internet (compte bloqué, PIN à changer)
     }
   }
-  const id = normId((prof && prof.identifiant) || String(session.user.email || "").split("@")[0]);
+  const meta = session.user.user_metadata || {};
+  const id = normId((prof && prof.identifiant) || meta.identifiant || String(session.user.email || "").split("@")[0]);
   // Compte bloqué par l'admin (étape 27) : écran « Compte bloqué » avec la raison, puis déconnexion (données gardées).
   if (prof && prof.blocked === true) { await showBlocked(id, prof.blocked_reason); return; }
   auth.sbUid = userUuid;
   auth.isAdmin = !!(prof && prof.is_admin);
   try { localStorage.setItem(CONFIG.LS_SB_PROFILE, JSON.stringify({ uid: userUuid, identifiant: id, is_admin: auth.isAdmin })); } catch (e) {}
+  // Étape 95 : ancien compte (identifiant + PIN) : écran obligatoire « Ajoute ton e-mail » (code, puis mot de passe).
+  if (!off && typeof MailAuth !== "undefined" && Supa.isLegacy(session.user)) { MailAuth.upgrade(id, target); return; }
   if (prof && prof.must_change_pin) {
     auth.forceId = id; auth.forceTarget = target || null;
     auth.form = { id: "", pin: "", pin2: "", target: auth.form.target, support: auth.form.support };
@@ -395,6 +404,7 @@ async function doForcePin() {
 
 // Réglages : changer de PIN (ancien + nouveau + confirmation), dans les deux modes.
 function openChangePin() {
+  if (auth.mode === "supabase" && typeof MailAuth !== "undefined") { MailAuth.openChangePwd(); return; }   // étape 95
   const f = { old: "", n1: "", n2: "" };
   const wrap = el("div");
   wrap.appendChild(formField(t("pin.old"), pinInput("", v => { f.old = v; })));

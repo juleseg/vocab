@@ -43,6 +43,7 @@ const ConnLocal = (() => {
   const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
   const vKey = id => CONFIG.LS_USER_PREFIX + "cxl:" + id;
   const tKey = id => CONFIG.LS_USER_PREFIX + "cxl:try:" + id;
+  const mKey = mail => CONFIG.LS_USER_PREFIX + "cxl:mail:" + String(mail || "").trim().toLowerCase();   // étape 95 : e-mail → identifiant
   const b64 = u8 => btoa(String.fromCharCode.apply(null, u8));
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const can = () => !!(window.crypto && crypto.subtle && crypto.subtle.deriveBits && crypto.getRandomValues);
@@ -70,12 +71,15 @@ const ConnLocal = (() => {
     } catch (e) { return null; }
   }
   // Après chaque connexion réussie EN LIGNE (connexion, création, nouveau PIN) : vérificateur créé ou remplacé.
-  async function remember(id, pin, uid) {
+  // Étape 95 : compte avec e-mail (mail donné) : « pin » est le mot de passe ; l'e-mail est gardé pour la connexion hors ligne.
+  async function remember(id, pin, uid, mail) {
     try {
-      if (!can() || !id || !uid || !validPin(pin)) return false;
+      if (!can() || !id || !uid || !pin || (!mail && !validPin(pin))) return false;
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hash = await derive(id, pin, salt, CXL_ITER);
-      lsSet(vKey(id), JSON.stringify({ v: 1, uid, salt: b64(salt), iter: CXL_ITER, hash: b64(hash), at: Date.now() }));
+      const rec = { v: 1, uid, salt: b64(salt), iter: CXL_ITER, hash: b64(hash), at: Date.now() };
+      if (mail) { rec.mail = String(mail).trim().toLowerCase(); lsSet(mKey(rec.mail), id); }
+      lsSet(vKey(id), JSON.stringify(rec));
       lsDel(tKey(id));
       // PIN vérifié en ligne pendant que le compte était ouvert par le PIN local (changement de PIN) : la vraie session existe.
       if (pend && pend.id === id) { pend = null; offEntry = true; hadSession = true; watch(); }
@@ -113,6 +117,7 @@ const ConnLocal = (() => {
   // Renvoie true si l'écran a sa réponse (compte ouvert, ou message affiché) ; false = message réseau habituel.
   async function login(id, pin) {
     if (!can()) return false;
+    if (String(id).includes("@")) { const m = lsGet(mKey(id)); if (!m) { authError("cxl.err.unknown", { id }); return true; } id = m; }   // étape 95
     const v = verifier(id);
     if (!v) { authError("cxl.err.unknown", { id }); return true; }   // jamais connecté ici : refusé hors ligne
     const w = waitMs(id);
@@ -126,7 +131,7 @@ const ConnLocal = (() => {
       return true;
     }
     lsDel(tKey(id));
-    pend = { id, uid: v.uid, pwd: await Supa.password(id, pin) };
+    pend = v.mail ? { id, uid: v.uid, pwd: pin, mail: v.mail } : { id, uid: v.uid, pwd: await Supa.password(id, pin) };
     auth.lastPin = ""; auth.loginVia = "pin"; auth.sbUid = v.uid; auth.isAdmin = false;
     clearAuthForm();
     try { await startUser(id, null, null, v.uid); }   // données locales ; rien n'est lu ni écrit en ligne (pas de session)
@@ -268,7 +273,7 @@ const ConnLocal = (() => {
   async function reopen() {
     const p = pend;
     let session = null;
-    try { session = await Supa.signInPwd(p.id, p.pwd); }
+    try { session = p.mail ? await Supa.signInEmail(p.mail, p.pwd) : await Supa.signInPwd(p.id, p.pwd); }
     catch (e) {
       if (sbErrKind(e) === "wrong" && pend === p) { lsDel(vKey(p.id)); askPin(p); }   // PIN changé ailleurs
       return;                                                                          // réseau, serveur : plus tard
@@ -284,23 +289,24 @@ const ConnLocal = (() => {
     if (askClose) return;
     let pin = "", run = false;
     const wrap = el("div", "cxl-ask");
-    wrap.appendChild(el("p", null, t("cxl.pin.text", { id: p.id })));
+    const pw = !!p.mail;   // étape 95 : compte avec e-mail → mot de passe
+    wrap.appendChild(el("p", null, t(pw ? "mail.cxl.text" : "cxl.pin.text", { id: p.id })));
     const err = el("div", "auth-msg err cxl-ask-err");
     err.hidden = true; err.setAttribute("role", "alert");
     wrap.appendChild(err);
-    const inp = pinInput("", v => { pin = v; });
-    wrap.appendChild(formField(t("cxl.pin.label"), inp));
+    const inp = pw ? MailAuth.pwdInput("", v => { pin = v; }, "current-password") : pinInput("", v => { pin = v; });
+    wrap.appendChild(formField(t(pw ? "mail.cxl.label" : "cxl.pin.label"), inp));
     const say = key => { err.textContent = t(key); err.hidden = false; };
     const done = () => { const c = askClose; askClose = null; if (c) c(); };
     const go = async () => {
       if (run) return;
-      if (!validPin(pin)) { say("auth.err.pin"); return; }
+      if (pw ? !pin : !validPin(pin)) { say("auth.err.pin"); return; }
       run = true;
       try {
-        const session = await Supa.signIn(p.id, pin);
+        const session = pw ? await Supa.signInEmail(p.mail, pin) : await Supa.signIn(p.id, pin);
         if (pend !== p || Storage.getUser() !== p.id) { await Supa.signOut(); done(); return; }
         if (!session || !session.user || session.user.id !== p.uid) { done(); await lost(); return; }
-        remember(p.id, pin, p.uid);
+        remember(p.id, pin, p.uid, p.mail);
         pend = null; offEntry = true; hadSession = true;
         done();
         try { await online(session); } catch (e) {}
@@ -308,11 +314,11 @@ const ConnLocal = (() => {
         watch();
       } catch (e) {
         const k = sbErrKind(e);
-        say(k === "wrong" ? "cxl.pin.wrong" : k === "net" ? "cxl.pin.net" : "auth.err.server");
+        say(k === "wrong" ? (pw ? "mail.err.wrong" : "cxl.pin.wrong") : k === "net" ? "cxl.pin.net" : "auth.err.server");
       } finally { run = false; }
     };
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
-    askClose = openModal(t("cxl.pin.title"), wrap, [
+    askClose = openModal(t(pw ? "mail.cxl.title" : "cxl.pin.title"), wrap, [
       { label: t("account.logout"), onClick: () => { askClose = null; logout(); } },
       { label: t("cxl.pin.ok"), kind: "primary", onClick: () => { go(); return false; } }
     ], { locked: true });
