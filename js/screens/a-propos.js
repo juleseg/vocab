@@ -130,6 +130,8 @@ function renderAbout() {
     sh.appendChild(el("p", "muted ab-qr-help", t("about.qrHelp")));
   }
   root.appendChild(sh);
+  // Étape 97 : mon lien d'ajout d'ami, avec son QR code (mode Supabase, même hors ligne).
+  try { const al = typeof AmiLien !== "undefined" ? AmiLien.card("about") : null; if (al) root.appendChild(al); } catch (e) {}
 
   // Nouveautés : la plus récente en haut. Utilisateur : les N dernières versions selon le réglage de l'admin (aucun bloc
   // si 0). Admin : toute la liste, avec la note sur ce que voient les utilisateurs.

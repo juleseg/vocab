@@ -225,6 +225,7 @@ const Friends = (() => {
     publish(true).then(() => refreshBadge());
     Messages.start();   // étape 53 : liste des messages prédéfinis et non lus
     Teams.start();   // étape 54 : mon équipe et invitations d'équipe
+    if (typeof AmiLien !== "undefined") AmiLien.start();   // étape 97 : mon lien enregistré, liens ouverts envoyés
     pollTimer = setInterval(() => { if (on() && document.visibilityState !== "hidden") refreshBadge(); }, FRIENDS_POLL_MS);
   }
   function stop() { clearInterval(pollTimer); pollTimer = null; }
@@ -260,7 +261,9 @@ function renderFriends() {
     top.appendChild(ref);
   }
   root.appendChild(top);
+  const alc = typeof AmiLien !== "undefined" ? AmiLien.card() : null;   // étape 97 : mon lien d'ajout (même hors ligne)
   if (!Friends.on()) { root.appendChild(el("div", "card muted", t("am.offline"))); return; }
+  if (alc && !Friends.data()) root.appendChild(alc);   // pas encore de données (hors ligne, chargement) : en haut
   if (Friends.status() === "missing") { root.appendChild(el("div", "card q-err", t("am.missing"))); return; }
   if (Duels.play()) { root.textContent = ""; duRenderPlay(root); return; }   // partie de duel en cours (étape 44)
   if (Friends.needLoad() && !Friends.data()) { Friends.load(); return; }   // load() affiche « Chargement… »
@@ -277,6 +280,7 @@ function renderFriends() {
   if (Friends.needLoad()) setTimeout(() => Friends.load(), 0);   // données de plus de 30 s : rechargées
   if (Friends.err()) root.appendChild(el("div", "card q-err", Friends.err()));
   root.appendChild(amAddCard());
+  if (alc) root.appendChild(alc);
   const inc = arr(d.incoming);
   if (inc.length) {
     const c = el("div", "card");

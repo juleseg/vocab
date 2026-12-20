@@ -489,3 +489,17 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 .pwd-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
   border: none; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; border-radius: 8px; padding: 0; }
 .pwd-eye:focus-visible { outline: 2px solid currentColor; }
+
+/* Étape 97 : lien d'ajout d'ami et son QR code (js/ami-lien.js) */
+.al-card .al-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.al-card .al-btns .btn { flex: 1 1 30%; min-width: 0; margin: 0; }
+.al-card .hint { margin-top: 8px; }
+.al-reset { margin-top: 8px; font-size: 14px; }
+.al-pend { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg-soft, rgba(127,127,127,.1)); }
+.al-pend-t { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.al-pend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.al-pend-row .link-btn { min-width: 40px; min-height: 40px; font-size: 18px; }
+.al-pend-id { font-weight: 600; word-break: break-all; }
+.al-qrbox { text-align: center; }
+.al-qrbox svg { width: 260px; max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 8px; }
+.al-qrid { font-size: 20px; font-weight: 700; margin: 10px 0 4px; word-break: break-all; }

@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "97", date: "2026-12-20",
+    points: {
+      ko: ["친구 추가 링크와 QR 코드: 링크를 연 사람은 요청 없이 바로 친구가 돼요. 인터넷이 없어도 되고, 다음에 연결될 때 추가돼요."],
+      fr: ["Lien d'ajout et QR code dans Amis : la personne qui l'ouvre devient ton ami sans demande à accepter. Même sans Internet : l'ajout se fait à la prochaine connexion."],
+      en: ["Friend link and QR code in Friends: whoever opens it becomes your friend with no request to accept. Even without internet: they are added at the next connection."]
+    }
+  },
+  {
     version: "96", date: "2026-12-19",
     points: {
       ko: ["비밀번호 칸의 👁 버튼으로 입력한 비밀번호를 볼 수 있어요."],

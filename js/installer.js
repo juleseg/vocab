@@ -132,6 +132,7 @@ const Installer = (() => {
       return;
     }
     box.appendChild(e("p", "inst-lead", tr("inst.text")));
+    try { if (typeof AmiLien !== "undefined" && AmiLien.waiting()) box.appendChild(e("p", "inst-ok", "🔗 " + tr("aml.inst"))); } catch (x) {}   // étape 97 : lien d'ami ouvert dans le navigateur
     const d = dev(), ev = bip();
     if (already) box.appendChild(e("p", "inst-ok", tr("inst.already")));
     if (ev && !d.inApp) {
