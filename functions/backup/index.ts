@@ -498,6 +498,10 @@ export async function handle(req: Request): Promise<Response> {
   } catch (e) {
     const msg = errText(e);
     console.error("backup", msg);
+    try {                                                     // étape 101 : journal du dashboard (1 par heure au plus)
+      await sb().rpc("journal_svc_add", { p_level: "error", p_action: "erreur_fonction", p_message: "backup : " + msg.slice(0, 300),
+        p_details: { fonction: "backup" }, p_once: "fonction:backup" });
+    } catch { /* jamais bloquant */ }
     return json({ error: "server", message: msg }, 500);
   }
 }

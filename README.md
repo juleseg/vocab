@@ -54,6 +54,13 @@ sh /vocab/deploy/scripts/set-nuage-sso.sh --status   # ce qui est enregistré (j
 sinon 503. Healthchecks Docker : db, auth, rest (`postgrest --ready`, serveur d'admin interne 3001), storage, functions
 (port 9000), web (site + /health).
 
+## Journal du dashboard (étape 101)
+Les événements utiles (sauvegardes, pannes des crons et des fonctions, signalements, idées, messages, comptes, pics d'erreurs)
+sont notés dans `journal_queue` (`sql/etape101.sql`), puis envoyés toutes les 5 minutes au journal du dashboard par la
+fonction `journal`. Clé d'API de Vocab : `DASHBOARD_API_KEY` dans `/vocab/secrets/.env` (jamais dans git). Dashboard en
+panne : la file attend 3 jours au plus, l'appli n'est jamais bloquée. Après un changement de clé :
+`docker compose --env-file /vocab/secrets/.env up -d functions`.
+
 ## File d'attente Claude (tâche horaire du cloud)
 
 La tâche planifiée appelle `https://vocab-api.nuagepean.fr/rest/v1/rpc/claude_*` avec un jeton au rôle limité `claude_file` :
