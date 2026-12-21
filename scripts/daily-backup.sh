@@ -12,7 +12,7 @@ while true; do
     if pg_dump -h db -U supabase_admin -d postgres -Fc -f "$f.tmp"; then
       mv "$f.tmp" "$f"
       echo "sauvegarde $f"
-      journal info "Sauvegarde quotidienne de la base faite : $(du -h "$f" | cut -f1)"
+      journal info "Sauvegarde quotidienne de la base faite : $(( $(stat -c %s "$f") / 1048576 )) Mo"
       # garde les 14 plus récentes
       ls -1t /dumps/daily/vocab-*.dump | tail -n +15 | while read -r old; do rm -f -- "$old"; done
     else

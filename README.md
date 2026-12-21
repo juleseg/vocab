@@ -58,8 +58,8 @@ sinon 503. Healthchecks Docker : db, auth, rest (`postgrest --ready`, serveur d'
 Les événements utiles (sauvegardes, pannes des crons et des fonctions, signalements, idées, messages, comptes, pics d'erreurs)
 sont notés dans `journal_queue` (`sql/etape101.sql`), puis envoyés toutes les 5 minutes au journal du dashboard par la
 fonction `journal`. Clé d'API de Vocab : `DASHBOARD_API_KEY` dans `/vocab/secrets/.env` (jamais dans git). Dashboard en
-panne : la file attend 3 jours au plus, l'appli n'est jamais bloquée. Après un changement de clé :
-`docker compose --env-file /vocab/secrets/.env up -d functions`.
+panne : la file attend 3 jours au plus, l'appli n'est jamais bloquée. Poser ou changer la clé :
+`bash /vocab/deploy/scripts/set-dashboard-key.sh`.
 
 ## File d'attente Claude (tâche horaire du cloud)
 

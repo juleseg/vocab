@@ -16,7 +16,7 @@ else echo "1. clé du dashboard : ABSENTE (le reste s'installe, la file attendra
 $COMPOSE config -q
 D=/vocab/dumps/avant-etape101.dump
 [ -s "$D" ] || { pg_dump -Fc "$DB" -f "$D.tmp" && mv "$D.tmp" "$D"; }
-echo "2. dump : $(du -h "$D" | cut -f1)"
+echo "2. dump : $(( $(stat -c %s "$D") / 1024 )) Ko"
 psql "$DB" -X -q -v ON_ERROR_STOP=1 -1 -f sql/etape101.sql >/dev/null
 echo "3. base : OK"
 $COMPOSE up -d functions >/dev/null 2>&1
