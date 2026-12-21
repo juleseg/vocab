@@ -8,7 +8,6 @@
 // Étape 28 : séries façon Duolingo — objectif du jour, gels, badges, actions de l'admin.
 
 Object.assign(I18N.en, {
-  "st28.missing": "Run the step 28 SQL script (supabase-etape28.sql) in Supabase to use this feature.",
   "save.migratedV4": "Data updated (version 4: streaks, daily goal, freezes). A backup was exported just before.",
   "home.streak": "Day streak",
   "settings.dailyGoal": "Daily goal (cards)",
@@ -22,7 +21,6 @@ Object.assign(I18N.en, {
   "sk.freezesLbl": "Freezes",
   "sk.goalTitle": "Daily goal",
   "sk.goalCount": "{n} / {g}",
-  "sk.goalCards": "{n} cards",
   "sk.goalReached": "Goal reached, your streak is safe for today 🔥",
   "sk.goalLeft": "{n} more card(s) to complete the day.",
   "sk.goalDone": "🔥 Daily goal reached! Streak: {n} day(s).",
@@ -44,39 +42,7 @@ Object.assign(I18N.en, {
   "sk.badges": "Badges",
   "sk.badgeName": "{n} days",
   "sk.badgeGot": "Earned",
-  "sk.badgeTodo": "Not yet",
-  "sk.fcLost": "Streak lost: {n} day(s), lost on {d}.",
-  "sk.fcNoKey": "This account has not opened version 28 yet: streak computed from its history (at least one card reviewed per day).",
-  "sk.adjTitle": "Streak changes (admin)",
-  "sk.adjSeen": "seen by the account",
-  "sk.adjUnseen": "not seen yet",
-  "sk.adm.set": "Change the streak",
-  "sk.adm.restore": "Restore the streak",
-  "sk.adm.freezes": "Give / remove freezes",
-  "sk.adm.setDone": "Streak changed: {b} → {n} d",
-  "sk.adm.restoreDone": "Streak restored: {b} → {n} d",
-  "sk.adm.freezesDone": "Freezes {d} (now {n})",
-  "sk.adm.cur": "Now: streak {n} d · best {b} d · freezes {f} / {m}.",
-  "sk.adm.newValue": "New streak (days)",
-  "sk.adm.restoreAsk": "{l}-day streak lost on {d}. It will be set back to {n} day(s).",
-  "sk.adm.delta": "Freezes to give (+) or remove (−)",
-  "sk.adm.deltaHint": "{m} freezes at most in reserve.",
-  "sk.adm.reasonHint": "Required. Saved in the account's streak and in the activity log.",
-  "sk.adm.apply": "Confirm",
-  "sk.adm.done": "{id}: streak {n} d, freezes {f}. A message will show the next time they open the app.",
-  "sk.adm.err.reason": "Enter a reason.",
-  "sk.adm.err.value": "Invalid value.",
-  "sk.adm.err.nolost": "No lost streak to restore.",
-  "sk.adm.err.freezes_max": "This account already has the maximum number of freezes.",
-  "sk.adm.err.freezes_min": "This account has no freeze to remove.",
-  "al.s.streak": "streak {b} → {v}",
-  "al.s.freezes": "freezes {d} (before: {b})",
-  "al.s.reason": "reason: {r}",
-  "al.a.admin_streak_set": "streak changed",
-  "al.a.admin_streak_restore": "streak restored",
-  "al.a.admin_streak_freezes": "freezes given / removed",
-  "fc.streakNote": "Streak: days with the daily goal reached, freezes included. Missed days not yet seen by the account's app are counted (freeze used or streak lost).",
-  "dash.rk.streaksNote": "Days in a row with the daily goal reached, freezes included (version 28 accounts); otherwise at least one card reviewed per day."
+  "sk.badgeTodo": "Not yet"
 });
 
 // Étape 29 : amis — demandes, blocage, stats visibles, classement de la semaine, confidentialité.
@@ -153,19 +119,7 @@ Object.assign(I18N.en, {
   "am.priv.week": "Cards this week",
   "am.priv.success": "Success this week",
   "am.priv.badges": "Badges",
-  "am.priv.ranking": "Show me in the ranking",
-  "am.fc.title": "Friends",
-  "am.fc.friends": "Friends",
-  "am.fc.incoming": "Pending requests received",
-  "am.fc.outgoing": "Pending requests sent",
-  "am.fc.blocked": "Accounts they blocked",
-  "am.fc.blockedBy": "Blocked by",
-  "am.fc.none": "none",
-  "am.fc.count": "{n} friend(s) · {p} pending request(s)",
-  "al.k.friend_request": "Friend request sent",
-  "al.k.friend_accept": "Friend request accepted",
-  "al.k.friend_remove": "Friend removed",
-  "al.k.friend_block": "Account blocked (friends)"
+  "am.priv.ranking": "Show me in the ranking"
 });
 
 // Étape 30 : partage de listes et de dossiers (copie, liste commune, invitations, gestion, journal, fiche admin).
@@ -232,7 +186,6 @@ Object.assign(I18N.en, {
   "sh.readOnlyReverted": "Read-only shared list: change undone.",
   "sh.byMe": "shared by me",
   "sh.byOwner": "shared by {id}",
-  "sh.folderWord": "folder",
   "sh.flagTitle": "Changed by {id}",
   "sh.gone": "“{name}” is no longer shared with you.",
   "sh.backPrivate": "“{name}” is no longer shared (list kept).",
@@ -259,31 +212,6 @@ Object.assign(I18N.en, {
   "sh.err.sh_bad": "Invalid share.",
   "sh.err.net": "No connection. Try again later.",
   "sh.err.other": "Server error. Try again later.",
-  "sh.fc.title": "Sharing",
-  "sh.fc.owned": "Shared lists and folders created ({n})",
-  "sh.fc.ownedOne": "Owner",
-  "sh.fc.member": "Member of ({n})",
-  "sh.fc.memberOne": "Member",
-  "sh.fc.noMember": "no members",
-  "sh.fc.sent": "Invitations sent ({n})",
-  "sh.fc.received": "Invitations received ({n})",
-  "sh.fc.date": "Date",
-  "sh.fc.to": "To",
-  "sh.fc.from": "From",
-  "sh.fc.what": "What",
-  "sh.fc.status": "Status",
-  "sh.st.pending": "pending",
-  "sh.st.accepted": "accepted",
-  "sh.st.declined": "declined",
-  "sh.st.cancelled": "canceled",
-  "sh.al.n": "{n} friend(s)",
-  "sh.al.keep": "copy kept",
-  "am.priv.shared": "Progress on shared lists",
-  "al.k.share_sent": "Sharing: invitation sent",
-  "al.k.share_accepted": "Sharing: invitation accepted",
-  "al.k.share_declined": "Sharing: invitation declined",
-  "al.k.share_member_removed": "Sharing: member removed",
-  "al.k.share_left": "Sharing: list left",
-  "al.k.share_deleted": "Sharing: shared list deleted"
+  "am.priv.shared": "Progress on shared lists"
 });
 

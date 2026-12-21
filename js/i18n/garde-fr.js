@@ -37,16 +37,10 @@ Object.assign(I18N.fr, {
   "gf.k.import": "Avant import",
   "gf.download": "Télécharger",
   "gf.restore": "Restaurer",
-  "gf.imp.who": "Compte : {id}",
   "gf.imp.warn": "Tout le compte sera remplacé par ce fichier. Ce qui n'est pas dans le fichier sera supprimé.",
   "gf.imp.before": "Maintenant : {lists} listes, {cards} cartes.",
   "gf.imp.after": "Après l'import : {lists} listes, {cards} cartes.",
   "gf.imp.copy": "Une copie de sécurité est faite avant.",
   "gf.imp.check": "J'ai compris : tout le compte sera remplacé.",
-  "gf.imp.go": "Tout remplacer",
-  "gf.imp.readErr": "Impossible de lire ce compte : rien n'a été importé.",
-  "al.k.guard_refused": "Garde-fou : envoi refusé",
-  "al.k.guard_online": "Garde-fou : version en ligne reprise",
-  "al.k.guard_keep": "Garde-fou : appareil gardé",
-  "al.k.import_json": "Import JSON"
+  "gf.imp.go": "Tout remplacer"
 });

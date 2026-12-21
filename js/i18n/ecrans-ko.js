@@ -73,7 +73,7 @@ Object.assign(I18N.ko, {
   "ecr.kw.write": "쓰기 팀 메시지 연락 문의",
   "ecr.kw.about": "앱 정보 버전 새로운 기능 공유",
   "ecr.kw.tuto": "사용법 안내 튜토리얼 도움말",
-  "ecr.kw.admin": "관리 관리자 모더레이터",
+  "ecr.kw.admin": "관리 관리자 대시보드",
   "ecr.kw.s_home": "홈",
   "ecr.kw.s_review": "복습 세션 게임 퀴즈",
   "ecr.kw.s_lists": "목록 폴더 카드 단어 추가",

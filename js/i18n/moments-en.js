@@ -24,9 +24,4 @@ Object.assign(I18N.en, {
   "mom.set.notifLocal": "The morning notification needs an online account.",
 
   // Administration → Notifications → Automatic
-  "np.rule.morning_recall": "Morning recall",
-  "np.rule.morning_recall.d": "In the morning, to accounts that saw cards the evening before and haven't reviewed them again yet, at the time each account chose in its Settings (8:00 by default; turned off by the account = nothing), before noon. Reminders category: counts in the limit of 2 notifications per day. Tapping it opens the morning recall.",
-  "np.ru.userTime": "Time chosen by each account (Settings → Morning recall).",
-  "np.tpl.morning_recall": "Morning recall",
-  "np.rule.goal_reminder.d": "Nothing reviewed today at the chosen time. Tapping the notification starts the \"2 minutes\" micro-session (5 cards to review)."
 });

@@ -206,7 +206,7 @@ const SyncUi = (() => {
     const b = bar();
     if (b) {
       const need = off && typeof currentScreen !== "undefined" &&
-        (SYN_NET_SCREENS.includes(currentScreen) || (typeof ADMIN_SCREENS !== "undefined" && ADMIN_SCREENS.includes(currentScreen)));
+        SYN_NET_SCREENS.includes(currentScreen);
       const txt = need ? t("syn.screenOff") : "";
       if (b.hidden === need) b.hidden = !need;
       if (b.textContent !== txt) b.textContent = txt;

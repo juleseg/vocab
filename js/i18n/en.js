@@ -190,20 +190,10 @@ Object.assign(I18N.en, {
   "conflict.title": "Different data",
   "conflict.text": "The online data was changed on another device ({rdate}, {rcards} cards). This device also has unsent changes ({ldate}, {lcards} cards). Which do you want to keep?",
   "conflict.remote": "Keep the online data", "conflict.local": "Keep this device's data",
-  "admin.title": "Administration", "admin.open": "Open administration", "admin.back": "‹ Settings", "admin.refresh": "Refresh",
-  "admin.loading": "Loading…", "admin.error": "Can't load the accounts", "admin.empty": "No accounts",
-  "admin.created": "Created {d}", "admin.last": "Last sign-in: {d}", "admin.never": "never", "admin.cards": "{n} cards",
-  "admin.you": "you", "admin.isAdmin": "admin", "admin.mustChange": "PIN to change",
-  "admin.resetPin": "Reset PIN", "admin.resetDone": "PIN reset. It must be changed at the next sign-in.",
-  "admin.export": "Export data", "admin.import": "Import data",
-  "admin.importConfirm": "Replace all data of account \"{id}\" with this content? ({lists} lists, {cards} cards)",
-  "admin.importDone": "Data imported into account \"{id}\"",
-  "admin.copy": "Copy folders or lists to another account", "admin.copyWhat": "Folders and lists to copy", "admin.copyTo": "Destination account",
-  "admin.copyHint": "Cards are copied without progress.", "admin.copyNone": "Choose at least one folder or list",
-  "admin.copyDone": "{folders} folders, {lists} lists and {cards} cards copied to \"{id}\"", "admin.noData": "This account has no lists",
-  "admin.delete": "Delete account", "admin.del1": "Delete account \"{id}\" and all its data?",
-  "admin.del2": "Last confirmation: this cannot be undone. Delete \"{id}\"?", "admin.delDone": "Account deleted",
-  "admin.err": "The action failed", "admin.noFolder": "No folder"
+  "admin.back": "‹ Settings", 
+  "admin.loading": "Loading…", 
+  "admin.never": "never", 
+  "admin.importConfirm": "Replace all data of account \"{id}\" with this content? ({lists} lists, {cards} cards)"
 });
 
 // --- Types de cartes (étape 16) ---

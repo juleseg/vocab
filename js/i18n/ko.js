@@ -190,20 +190,10 @@ Object.assign(I18N.ko, {
   "conflict.title": "데이터가 다릅니다",
   "conflict.text": "다른 기기에서 온라인 데이터가 바뀌었습니다 ({rdate}, 카드 {rcards}개). 이 기기에도 보내지 않은 변경이 있습니다 ({ldate}, 카드 {lcards}개). 어느 쪽을 유지할까요?",
   "conflict.remote": "온라인 데이터 유지", "conflict.local": "이 기기의 데이터 유지",
-  "admin.title": "관리", "admin.open": "관리 화면 열기", "admin.back": "‹ 설정", "admin.refresh": "새로고침",
-  "admin.loading": "불러오는 중…", "admin.error": "계정 목록을 불러올 수 없습니다", "admin.empty": "계정이 없습니다",
-  "admin.created": "생성: {d}", "admin.last": "마지막 접속: {d}", "admin.never": "없음", "admin.cards": "카드 {n}개",
-  "admin.you": "내 계정", "admin.isAdmin": "관리자", "admin.mustChange": "PIN 변경 필요",
-  "admin.resetPin": "PIN 초기화", "admin.resetDone": "PIN이 초기화되었습니다. 다음 로그인 때 바꿔야 합니다.",
-  "admin.export": "데이터 내보내기", "admin.import": "데이터 가져오기",
-  "admin.importConfirm": "'{id}' 계정의 데이터를 모두 이 내용으로 바꿀까요? (목록 {lists}개, 카드 {cards}개)",
-  "admin.importDone": "'{id}' 계정에 가져오기 완료",
-  "admin.copy": "폴더/목록을 다른 계정으로 복사", "admin.copyWhat": "복사할 폴더와 목록", "admin.copyTo": "받을 계정",
-  "admin.copyHint": "카드는 학습 기록 없이 복사됩니다.", "admin.copyNone": "폴더나 목록을 하나 이상 고르세요",
-  "admin.copyDone": "폴더 {folders}개, 목록 {lists}개, 카드 {cards}개를 '{id}'에 복사했습니다", "admin.noData": "이 계정에는 목록이 없습니다",
-  "admin.delete": "계정 삭제", "admin.del1": "'{id}' 계정과 모든 데이터를 삭제할까요?",
-  "admin.del2": "마지막 확인: 되돌릴 수 없습니다. '{id}' 계정을 삭제할까요?", "admin.delDone": "계정이 삭제되었습니다",
-  "admin.err": "작업에 실패했습니다", "admin.noFolder": "폴더 없음"
+  "admin.back": "‹ 설정", 
+  "admin.loading": "불러오는 중…", 
+  "admin.never": "없음", 
+  "admin.importConfirm": "'{id}' 계정의 데이터를 모두 이 내용으로 바꿀까요? (목록 {lists}개, 카드 {cards}개)"
 });
 
 // --- Types de cartes (étape 16) ---

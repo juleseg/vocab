@@ -46,11 +46,6 @@ Object.assign(I18N.fr, {
   "xp.fr.level": "Niveau",
   "xp.fr.week": "XP de la semaine",
   "xp.fr.total": "XP total",
-  "xp.fc.xp": "XP",
-  "xp.fc.xpVal": "{t} (semaine : {w})",
-  "xp.fc.level": "Niveau",
-  "xp.fc.ch": "Défis réussis",
-  "xp.fc.chVal": "{n} ({d} jours aux 3 défis)",
   "am.priv.xp": "XP et niveau",
   "tuto.xp.title": "XP et défis du jour",
   "tuto.xp.text": "Chaque réponse te rapporte des XP pour monter de niveau. Fais les 3 défis du jour pour gagner un bonus."

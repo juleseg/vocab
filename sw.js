@@ -4,7 +4,7 @@
 // Étape 62 (fiabilité du chargement) : repli vers index.html seulement pour une navigation (page) ; un script,
 // un style ou une image absents du cache reçoivent une erreur réseau normale (plus jamais du HTML à la place).
 // Installation fichier par fichier ; le cache des images « vocab-img » (étape 49) est gardé à l'activation.
-const CACHE = "vocab-v13";
+const CACHE = "vocab-v14";   // étape 100 : anciens fichiers de l'administration retirés du cache
 const CORE = ["./", "./index.html", "./config.js", "./pwa.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
@@ -80,6 +80,11 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil((async () => {
     // Clic enregistré (sans attendre de réponse ; sans effet si hors ligne)
     if (d.click) { try { await fetch(d.click, { method: "GET", mode: "no-cors", keepalive: true }); } catch (err) {} }
+    // Étape 100 : adresse hors de l'appli (alertes de l'admin → dashboard nuagepean) : toujours une nouvelle fenêtre.
+    if (target.origin !== self.location.origin) {
+      if (self.clients.openWindow) await self.clients.openWindow(target.href);
+      return;
+    }
     // Onglet de l'appli déjà ouvert : on le réutilise (écran changé par un message), sinon nouvel onglet.
     const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const scope = self.registration.scope;

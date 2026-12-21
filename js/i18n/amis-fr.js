@@ -8,7 +8,6 @@
 // Étape 28 : séries façon Duolingo — objectif du jour, gels, badges, actions de l'admin.
 
 Object.assign(I18N.fr, {
-  "st28.missing": "Lancez le script SQL de l'étape 28 (supabase-etape28.sql) dans Supabase pour utiliser cette fonction.",
   "save.migratedV4": "Données mises à jour (version 4 : séries, objectif du jour, gels). Une sauvegarde a été exportée juste avant.",
   "home.streak": "Jours de suite",
   "settings.dailyGoal": "Objectif du jour (cartes)",
@@ -22,7 +21,6 @@ Object.assign(I18N.fr, {
   "sk.freezesLbl": "Gels",
   "sk.goalTitle": "Objectif du jour",
   "sk.goalCount": "{n} / {g}",
-  "sk.goalCards": "{n} cartes",
   "sk.goalReached": "Objectif atteint, la série est assurée pour aujourd'hui 🔥",
   "sk.goalLeft": "Encore {n} carte(s) pour valider la journée.",
   "sk.goalDone": "🔥 Objectif du jour atteint ! Série : {n} jour(s).",
@@ -44,39 +42,7 @@ Object.assign(I18N.fr, {
   "sk.badges": "Badges",
   "sk.badgeName": "{n} jours",
   "sk.badgeGot": "Obtenu",
-  "sk.badgeTodo": "À venir",
-  "sk.fcLost": "Série perdue : {n} jour(s), perdue le {d}.",
-  "sk.fcNoKey": "Ce compte n'a pas encore ouvert la version 28 : série calculée d'après son historique (au moins une carte révisée par jour).",
-  "sk.adjTitle": "Modifications de la série (admin)",
-  "sk.adjSeen": "vue par le compte",
-  "sk.adjUnseen": "pas encore vue",
-  "sk.adm.set": "Modifier la série",
-  "sk.adm.restore": "Restaurer la série",
-  "sk.adm.freezes": "Donner / retirer des gels",
-  "sk.adm.setDone": "Série modifiée : {b} → {n} j",
-  "sk.adm.restoreDone": "Série restaurée : {b} → {n} j",
-  "sk.adm.freezesDone": "Gels {d} (maintenant {n})",
-  "sk.adm.cur": "Actuellement : série {n} j · record {b} j · gels {f} / {m}.",
-  "sk.adm.newValue": "Nouvelle série (jours)",
-  "sk.adm.restoreAsk": "Série de {l} jour(s) perdue le {d}. Elle sera remise à {n} jour(s).",
-  "sk.adm.delta": "Gels à donner (+) ou à retirer (−)",
-  "sk.adm.deltaHint": "{m} gels au maximum en réserve.",
-  "sk.adm.reasonHint": "Obligatoire. Notée dans la série du compte et au journal.",
-  "sk.adm.apply": "Valider",
-  "sk.adm.done": "{id} : série {n} j, gels {f}. Message affiché à sa prochaine ouverture.",
-  "sk.adm.err.reason": "Indiquez une raison.",
-  "sk.adm.err.value": "Valeur non valide.",
-  "sk.adm.err.nolost": "Aucune série perdue à restaurer.",
-  "sk.adm.err.freezes_max": "Ce compte a déjà le maximum de gels.",
-  "sk.adm.err.freezes_min": "Ce compte n'a aucun gel à retirer.",
-  "al.s.streak": "série {b} → {v}",
-  "al.s.freezes": "gels {d} (avant : {b})",
-  "al.s.reason": "raison : {r}",
-  "al.a.admin_streak_set": "série modifiée",
-  "al.a.admin_streak_restore": "série restaurée",
-  "al.a.admin_streak_freezes": "gels donnés / retirés",
-  "fc.streakNote": "Série : jours où l'objectif du jour est atteint, gels compris. Les jours manqués pas encore vus par l'appli du compte sont comptés (gel utilisé ou série perdue).",
-  "dash.rk.streaksNote": "Jours d'affilée avec l'objectif du jour atteint, gels compris (comptes en version 28) ; sinon au moins une carte révisée par jour."
+  "sk.badgeTodo": "À venir"
 });
 
 // Étape 29 : amis — demandes, blocage, stats visibles, classement de la semaine, confidentialité.
@@ -153,19 +119,7 @@ Object.assign(I18N.fr, {
   "am.priv.week": "Cartes de la semaine",
   "am.priv.success": "Réussite de la semaine",
   "am.priv.badges": "Badges",
-  "am.priv.ranking": "Présence dans le classement",
-  "am.fc.title": "Amis",
-  "am.fc.friends": "Amis",
-  "am.fc.incoming": "Demandes reçues en attente",
-  "am.fc.outgoing": "Demandes envoyées en attente",
-  "am.fc.blocked": "Comptes qu'il a bloqués",
-  "am.fc.blockedBy": "Bloqué par",
-  "am.fc.none": "aucun",
-  "am.fc.count": "{n} ami(s) · {p} demande(s) en attente",
-  "al.k.friend_request": "Demande d'ami envoyée",
-  "al.k.friend_accept": "Demande d'ami acceptée",
-  "al.k.friend_remove": "Ami retiré",
-  "al.k.friend_block": "Compte bloqué (amis)"
+  "am.priv.ranking": "Présence dans le classement"
 });
 
 // Étape 30 : partage de listes et de dossiers (copie, liste commune, invitations, gestion, journal, fiche admin).
@@ -232,7 +186,6 @@ Object.assign(I18N.fr, {
   "sh.readOnlyReverted": "Liste commune en lecture seule : modification annulée.",
   "sh.byMe": "partagée par moi",
   "sh.byOwner": "partagée par {id}",
-  "sh.folderWord": "dossier",
   "sh.flagTitle": "Modifiée par {id}",
   "sh.gone": "« {name} » n'est plus partagée avec toi.",
   "sh.backPrivate": "« {name} » n'est plus partagée (liste gardée).",
@@ -259,31 +212,6 @@ Object.assign(I18N.fr, {
   "sh.err.sh_bad": "Partage invalide.",
   "sh.err.net": "Pas de connexion. Réessaie plus tard.",
   "sh.err.other": "Erreur du serveur. Réessaie plus tard.",
-  "sh.fc.title": "Partages",
-  "sh.fc.owned": "Listes et dossiers communs créés ({n})",
-  "sh.fc.ownedOne": "Propriétaire",
-  "sh.fc.member": "Membre de ({n})",
-  "sh.fc.memberOne": "Membre",
-  "sh.fc.noMember": "aucun membre",
-  "sh.fc.sent": "Invitations envoyées ({n})",
-  "sh.fc.received": "Invitations reçues ({n})",
-  "sh.fc.date": "Date",
-  "sh.fc.to": "À",
-  "sh.fc.from": "De",
-  "sh.fc.what": "Quoi",
-  "sh.fc.status": "État",
-  "sh.st.pending": "en attente",
-  "sh.st.accepted": "acceptée",
-  "sh.st.declined": "refusée",
-  "sh.st.cancelled": "annulée",
-  "sh.al.n": "{n} ami(s)",
-  "sh.al.keep": "copie gardée",
-  "am.priv.shared": "Progression sur les listes partagées",
-  "al.k.share_sent": "Partage : invitation envoyée",
-  "al.k.share_accepted": "Partage : invitation acceptée",
-  "al.k.share_declined": "Partage : invitation refusée",
-  "al.k.share_member_removed": "Partage : membre retiré",
-  "al.k.share_left": "Partage : liste quittée",
-  "al.k.share_deleted": "Partage : liste commune supprimée"
+  "am.priv.shared": "Progression sur les listes partagées"
 });
 

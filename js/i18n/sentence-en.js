@@ -47,8 +47,5 @@ Object.assign(I18N.en, {
   "sn.setHint": "After a \"Got it\", about 1 card in 10 (3 per session at most): write a sentence with the word, Claude checks and explains it. +5 XP per sentence sent, 10 per day at most.",
   "sn.open": "See my sentences",
   "queue.kind.sentence": "Sentence",
-  "queue.err.sentday": "You already sent 10 sentences in the last 24 hours. Come back tomorrow.",
-  "np.rule.sentence_reply": "Sentence checked",
-  "np.rule.sentence_reply.d": "When Claude has checked a sentence written by the account (\"My sentence\"). Announcements category: counts in the limit of 2 notifications per day.",
-  "np.tpl.sentence_reply": "Sentence checked"
+  "queue.err.sentday": "You already sent 10 sentences in the last 24 hours. Come back tomorrow."
 });

@@ -50,7 +50,6 @@ Object.assign(I18N.en, {
   "mail.cxl.title": "Password changed",
   "mail.cxl.text": "The password of « {id} » was changed elsewhere. Enter the new one to resume syncing. What you did offline is kept on this device.",
   "mail.cxl.label": "New password",
-  "mail.admin.hasEmail": "This account has an e-mail address: its owner uses « Forgot your password? » on the sign-in screen.",
   "mail.showPwd": "Show password",
   "mail.hidePwd": "Hide password"
 });

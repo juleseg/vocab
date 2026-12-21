@@ -37,16 +37,10 @@ Object.assign(I18N.ko, {
   "gf.k.import": "가져오기 전",
   "gf.download": "다운로드",
   "gf.restore": "복원",
-  "gf.imp.who": "계정: {id}",
   "gf.imp.warn": "계정 전체가 이 파일로 바뀌어요. 파일에 없는 것은 삭제돼요.",
   "gf.imp.before": "지금: 목록 {lists}개, 카드 {cards}장.",
   "gf.imp.after": "가져온 후: 목록 {lists}개, 카드 {cards}장.",
   "gf.imp.copy": "바꾸기 전에 안전 사본을 만들어요.",
   "gf.imp.check": "이해했어요: 계정 전체가 바뀌어요.",
-  "gf.imp.go": "전체 바꾸기",
-  "gf.imp.readErr": "이 계정을 읽을 수 없어요. 아무것도 가져오지 않았어요.",
-  "al.k.guard_refused": "보호 장치: 전송 거부",
-  "al.k.guard_online": "보호 장치: 온라인 버전 사용",
-  "al.k.guard_keep": "보호 장치: 이 기기 유지",
-  "al.k.import_json": "JSON 가져오기"
+  "gf.imp.go": "전체 바꾸기"
 });

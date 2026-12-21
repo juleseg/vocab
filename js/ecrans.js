@@ -37,8 +37,7 @@ const ECR_MORE = [
   { s: "messages", ic: "✉️", k: "mg.title", ok: () => Messages.on() },
   { s: "requests", ic: "🤖", k: "queue.title", ok: () => Queue.usable() },
   { s: "ideas", ic: "💡", k: "ix.mine", ok: () => Ideas.on() },
-  { s: "about", ic: "ⓘ", k: "about.title" },
-  { s: "admin", ic: "🛠️", k: "admin.title", ok: () => auth.mode === "supabase" && Mod.any() }
+  { s: "about", ic: "ⓘ", k: "about.title" }
 ];
 // Étape 79 : « Se déconnecter » est en plus un bouton toujours visible en bas de la fenêtre « Plus » (openMore, logoutAsk).
 // Raccourcis possibles de l'accueil (ordre = ordre par défaut, avant que l'usage ne soit connu).
@@ -67,7 +66,7 @@ const ECR_FIND = [
   { id: "write", k: "mg.teamTitle", sec: "account", el: "#msgTeamCard" },
   { id: "about", k: "about.title", sec: "account", el: "#btnAboutSet" },
   { id: "tuto", k: "tuto.replay", sec: "account", el: "#btnTutoSet" },
-  { id: "admin", k: "admin.title", sec: "account", el: "#adminCard" },
+  { id: "admin", k: "adl.title", sec: "account", el: "#adminCard" },   // étape 100 : lien vers le dashboard (admin seulement)
   // Réviser
   { id: "learn", k: "ecr.sec.learn", sec: "learn", el: "#sec-learn" },
   { id: "goal", k: "settings.dailyGoal", sec: "learn", el: "#setDailyGoal" },
@@ -486,7 +485,7 @@ const Ecr = (() => {
     const more = $("#navMore");
     if (!more) return;
     const hiddenOn = btns.some(b => b.hidden && b.classList.contains("active"));
-    const other = ["about", "requests"].includes(currentScreen) || (typeof ADMIN_SCREENS !== "undefined" && ADMIN_SCREENS.includes(currentScreen));
+    const other = ["about", "requests"].includes(currentScreen);
     more.classList.toggle("active", Storage.getUser() ? (hiddenOn || other) : false);
     let n = 0;
     ECR_MORE.forEach(x => {

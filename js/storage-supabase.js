@@ -214,10 +214,7 @@ const Supa = (() => {
     isLegacy, signInEmail, signUpEmail, verifyCode, resendCode, sendReset, setEmail, setPassword,   // étape 95
     usernameExists: id => rpc("username_exists", { p_identifiant: id }),
     myProfile: () => rpc("my_profile"),
-    touch: () => rpc("touch_last_seen"),
-    listAccounts: () => rpc("admin_list_accounts"),
-    resetPin: (userUuid, pwd) => rpc("admin_reset_pin", { p_user_id: userUuid, p_password: pwd }),
-    deleteAccount: userUuid => rpc("admin_delete_account", { p_user_id: userUuid })
+    touch: () => rpc("touch_last_seen")
   };
 })();
 
@@ -260,10 +257,8 @@ function showExportText(json) {
   ]);
 }
 
-// target (administration) : { id, apply(data) } pour importer dans un autre compte ; sinon le compte connecté.
-let importTarget = null;
-function openImport(target) {
-  importTarget = target && typeof target.apply === "function" ? target : null;
+// Importe dans le compte connecté (étape 100 : l'import dans un autre compte est dans le dashboard, admin_account_import).
+function openImport() {
   const wrap = document.createElement("div");
   const fileBtn = document.createElement("button");
   fileBtn.className = "btn"; fileBtn.textContent = t("import.file");
@@ -291,22 +286,16 @@ function importFromText(text) {
   try { raw = JSON.parse(text); } catch (e) { toast(t("import.error")); return false; }
   if (!looksLikeAppData(raw)) { toast(t("import.error")); return false; }
   const data = normalizeData(raw);
-  importConfirm(data, importTarget);
+  importConfirm(data);
   return true;
 }
 // Étape 77 : l'import remplace TOUT le compte → confirmation forte (listes et cartes avant / après, case « J'ai compris »),
 // puis copie de sécurité OBLIGATOIRE de ce qui est remplacé (copie locale, sinon fichier téléchargé) ; sans copie : rien n'est importé.
-// tg (administration) : { id, read() → données actuelles du compte, apply(data) }.
 // Étape 78 : Fusion.replaced (pierres tombales de ce qui est retiré, contenu importé daté) avant d'appliquer.
-async function importConfirm(data, tg) {
-  let cur = state;
-  if (tg) {
-    try { cur = typeof tg.read === "function" ? await tg.read() : null; }
-    catch (e) { toast(t("gf.imp.readErr")); return; }
-  }
+async function importConfirm(data) {
+  const cur = state;
   const count = d => ({ lists: arr(d && d.lists).length, cards: arr(d && d.cards).length });
   const wrap = el("div");
-  if (tg) wrap.appendChild(el("p", null, t("gf.imp.who", { id: tg.id })));
   wrap.appendChild(el("p", "gf-warn", t("gf.imp.warn")));
   const tbl = el("div", "gf-imp");
   tbl.appendChild(el("p", null, t("gf.imp.before", count(cur))));
@@ -325,16 +314,15 @@ async function importConfirm(data, tg) {
       if (!cb.checked || busy) return false;
       busy = true;
       (async () => {
-        let kept = !Guard.hasContent(cur) || await Guard.backup("import", cur, who, tg ? tg.id : "");
+        let kept = !Guard.hasContent(cur) || await Guard.backup("import", cur, who, "");
         if (!kept) {
-          try { kept = (await exportData(cur, "copie-avant-import-" + (tg ? tg.id : who) + "-" + todayStr() + ".json")) === "saved"; } catch (e) { kept = false; }
+          try { kept = (await exportData(cur, "copie-avant-import-" + who + "-" + todayStr() + ".json")) === "saved"; } catch (e) { kept = false; }
         }
         if (!kept || Storage.getUser() !== who) { busy = false; toast(t("gf.copyErr")); return; }
         close();
         // Étape 78 : tout le compte est remplacé → ce qui est retiré reçoit une pierre tombale et ce qui est importé est daté
         // « maintenant » (les autres appareils suivent au lieu de faire revenir l'ancien contenu).
         Fusion.replaced(cur, data, true);
-        if (tg) { tg.apply(data).then(() => toast(t("admin.importDone", { id: tg.id })), () => toast(t("admin.err"))); return; }
         Guard.allow("import");   // le garde-fou laisse passer cet envoi (choix explicite, copie faite)
         Activity.log("import_json", { local: arr(cur && cur.cards).length, cards: data.cards.length });
         state = data; Fusion.track(state); Shared.attach(state); applyTheme(); commit(); toast(t("import.done"));

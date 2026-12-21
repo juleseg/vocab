@@ -92,7 +92,4 @@ Object.assign(I18N.ko, {
   "du.err.netKeep": "연결이 없어요. 점수는 저장되었다가 나중에 전송돼요.",
 
   // 알림 규칙 (관리 → 알림 → 자동)
-  "np.rule.duel_invite": "대결 신청 받음", "np.rule.duel_invite.d": "친구 카테고리. 변수 {ami}: 대결을 신청한 사람.",
-  "np.rule.duel_result": "대결 결과", "np.rule.duel_result.d": "친구 카테고리. 상대가 플레이하면 먼저 끝낸 사람에게 보내요. 변수 {ami}: 상대.",
-  "np.rule.league_end": "리그 종료", "np.rule.league_end.d": "친구 카테고리. 일요일 지정한 시간(현지 시간)에 친구가 한 명 이상 있는 계정에 보내요."
 });

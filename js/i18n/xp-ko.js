@@ -46,11 +46,6 @@ Object.assign(I18N.ko, {
   "xp.fr.level": "레벨",
   "xp.fr.week": "이번 주 XP",
   "xp.fr.total": "총 XP",
-  "xp.fc.xp": "XP",
-  "xp.fc.xpVal": "{t} (이번 주: {w})",
-  "xp.fc.level": "레벨",
-  "xp.fc.ch": "완료한 도전",
-  "xp.fc.chVal": "{n} (3개 완료한 날 {d}일)",
   "am.priv.xp": "XP와 레벨",
   "tuto.xp.title": "XP와 오늘의 도전",
   "tuto.xp.text": "답할 때마다 XP를 얻어 레벨이 올라가요. 오늘의 도전 3개를 모두 하면 보너스를 받아요."

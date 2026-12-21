@@ -92,7 +92,4 @@ Object.assign(I18N.en, {
   "du.err.netKeep": "No connection: your score is kept and will be sent later.",
 
   // Notification rules (Administration → Notifications → Automatic)
-  "np.rule.duel_invite": "Duel challenge received", "np.rule.duel_invite.d": "Friends category. Variable {ami}: who challenges.",
-  "np.rule.duel_result": "Duel result", "np.rule.duel_result.d": "Friends category. Sent to the player who finished first, once the other has played. Variable {ami}: the opponent.",
-  "np.rule.league_end": "League ends", "np.rule.league_end.d": "Friends category. On Sunday at the chosen time (local time), to accounts with at least one friend."
 });

@@ -265,7 +265,6 @@ const ConnLocal = (() => {
     }
     offEntry = false; netFailAt = 0;
     Supa.touch().catch(() => {});
-    try { Mod.refresh(true); } catch (e) {}
     try { Storage.retry(); } catch (e) {}        // lecture en ligne puis fusion (étapes 77 et 78), envoi de ce qui attend
     try { enterChecks(id); } catch (e) {}        // fenêtres du lancement qui n'ont pas pu se faire hors connexion
   }

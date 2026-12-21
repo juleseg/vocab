@@ -37,16 +37,10 @@ Object.assign(I18N.en, {
   "gf.k.import": "Before import",
   "gf.download": "Download",
   "gf.restore": "Restore",
-  "gf.imp.who": "Account: {id}",
   "gf.imp.warn": "The whole account will be replaced by this file. Anything not in the file will be deleted.",
   "gf.imp.before": "Now: {lists} lists, {cards} cards.",
   "gf.imp.after": "After import: {lists} lists, {cards} cards.",
   "gf.imp.copy": "A safety copy is made first.",
   "gf.imp.check": "I understand: the whole account will be replaced.",
-  "gf.imp.go": "Replace everything",
-  "gf.imp.readErr": "This account can't be read: nothing was imported.",
-  "al.k.guard_refused": "Safeguard: upload refused",
-  "al.k.guard_online": "Safeguard: online version used",
-  "al.k.guard_keep": "Safeguard: device kept",
-  "al.k.import_json": "JSON import"
+  "gf.imp.go": "Replace everything"
 });

@@ -314,7 +314,6 @@ async function enterSupabaseRun(session, target, opts) {
   }
   if (!off) Supa.touch().catch(() => {});
   if (!(await startUser(id, null, target, userUuid))) return;   // étape 77 : compte quitté avant la lecture en ligne
-  Mod.refresh(true);   // étape 66 : rôle de modérateur et cases (Réglages → Administration si au moins une case)
   enterChecks(id);
 }
 // Fenêtres du lancement (étape 86 : fonction à part, relancée par ConnLocal au retour d'Internet après une ouverture hors connexion).
@@ -687,8 +686,6 @@ function resetViews() {
   stv.lang = ""; stv.scope = "";
   quizHideAnswer = false;
   pvReset();
-  adm.list = null; adm.error = false;
-  al.data = null; al.err = ""; al.page = 0; al.missing = false; al.f = { user: "", kind: "", days: "7" };
 }
 
 async function logout() {
@@ -712,7 +709,6 @@ async function logout() {
   Friends.reset();
   Shared.reset();
   UserStatus.reset();
-  Mod.reset();   // étape 66 : rôle de modérateur oublié (relu au prochain compte)
   Storage.setUser(null);
   Storage.setSession(null);
   if (auth.mode === "supabase") {

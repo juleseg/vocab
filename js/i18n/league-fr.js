@@ -93,7 +93,4 @@ Object.assign(I18N.fr, {
   "du.err.netKeep": "Pas de connexion : ton score est gardé et sera envoyé plus tard.",
 
   // Règles de notification (Administration → Notifications → Automatiques)
-  "np.rule.duel_invite": "Invitation de duel reçue", "np.rule.duel_invite.d": "Catégorie Amis. Variable {ami} : qui défie.",
-  "np.rule.duel_result": "Résultat de duel", "np.rule.duel_result.d": "Catégorie Amis. Envoyée au joueur qui a fini le premier, quand l'autre a joué. Variable {ami} : l'adversaire.",
-  "np.rule.league_end": "Fin de ligue", "np.rule.league_end.d": "Catégorie Amis. Le dimanche à l'heure choisie (heure locale), aux comptes qui ont au moins un ami."
 });

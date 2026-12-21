@@ -33,7 +33,5 @@ Object.assign(I18N.en, {
   "gm.sum.reviewErrors": "Review mistakes ({n}) in Cards mode",
   "gm.record.pop": "New record: {n}!",
   "gm.sounds": "Game sounds",
-  "gm.soundsHint": "Short sounds for right and wrong answers in games.",
-  "al.k.game": "Game",
-  "al.s.game": "{game} · score {s} · {n} cards · {e} mistakes · {min} min"
+  "gm.soundsHint": "Short sounds for right and wrong answers in games."
 });

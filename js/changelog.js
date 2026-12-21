@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "100", date: "2026-12-21",
+    points: {
+      ko: ["앱이 더 가벼워져서 더 빨리 열려요."],
+      fr: ["L'appli est plus légère et s'ouvre plus vite."],
+      en: ["The app is lighter and opens faster."]
+    }
+  },
+  {
     version: "98", date: "2026-12-21",
     points: {
       ko: ["새 버튼 « nuagepean으로 로그인 »: 모든 nuagepean 앱을 비밀번호 하나로 사용해요. 이메일·비밀번호 로그인도 그대로 돼요.", "설정 → 버그 신고 / 기술 개선 제안: nuagepean 대시보드에서 티켓을 열어요."],

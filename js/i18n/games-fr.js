@@ -35,7 +35,5 @@ Object.assign(I18N.fr, {
   "gm.sum.reviewErrors": "Revoir les erreurs ({n}) en mode Cartes",
   "gm.record.pop": "Nouveau record : {n} !",
   "gm.sounds": "Sons des jeux",
-  "gm.soundsHint": "Petits sons pour les bonnes et mauvaises réponses dans les jeux.",
-  "al.k.game": "Jeu",
-  "al.s.game": "{game} · score {s} · {n} cartes · {e} erreurs · {min} min"
+  "gm.soundsHint": "Petits sons pour les bonnes et mauvaises réponses dans les jeux."
 });

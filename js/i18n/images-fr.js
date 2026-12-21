@@ -59,16 +59,5 @@ Object.assign(I18N.fr, {
   "img.err.wm": "Wikimedia ne répond pas. Vérifie ta connexion et réessaie.",
   "img.err.limit": "Trop de propositions d'images aujourd'hui. Réessaie demain.",
   "img.err.copy": "{n} image(s) n'ont pas pu être copiées (place ou connexion) : cartes gardées sans image.",
-  "img.err.done": "Proposition déjà traitée.",
-  "img.fcSize": "Images",
-  "img.fcVal": "{mb} · {n} fichier(s)",
-  "img.tab": "Images",
-  "img.adm.sum": "{n} image(s) en attente",
-  "img.adm.none": "Aucune image ici.",
-  "img.adm.proposed": "Image proposée",
-  "img.adm.current": "Image actuelle du sens",
-  "img.adm.done": "Image validée : elle est maintenant dans le dictionnaire commun.",
-  "img.adm.rejected": "Image refusée",
-  "img.adm.gone": "Le fichier proposé n'existe plus : proposition refusée.",
-  "img.adm.missing": "Lancez le script SQL de l'étape 49 (supabase-etape49.sql)."
+  "img.err.done": "Proposition déjà traitée."
 });

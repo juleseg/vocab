@@ -58,16 +58,5 @@ Object.assign(I18N.en, {
   "img.err.wm": "Wikimedia isn't answering. Check your connection and try again.",
   "img.err.limit": "Too many picture suggestions today. Try again tomorrow.",
   "img.err.copy": "{n} picture(s) couldn't be copied (space or connection): cards kept without a picture.",
-  "img.err.done": "Suggestion already handled.",
-  "img.fcSize": "Pictures",
-  "img.fcVal": "{mb} · {n} file(s)",
-  "img.tab": "Pictures",
-  "img.adm.sum": "{n} picture(s) waiting",
-  "img.adm.none": "No pictures here.",
-  "img.adm.proposed": "Suggested picture",
-  "img.adm.current": "Current picture of the sense",
-  "img.adm.done": "Picture approved: it is now in the shared dictionary.",
-  "img.adm.rejected": "Picture rejected",
-  "img.adm.gone": "The suggested file no longer exists: suggestion rejected.",
-  "img.adm.missing": "Run the step 49 SQL script (supabase-etape49.sql)."
+  "img.err.done": "Suggestion already handled."
 });

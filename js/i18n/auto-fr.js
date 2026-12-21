@@ -30,17 +30,4 @@ Object.assign(I18N.fr, {
   "gen.help": "Claude crée des cartes complètes (traductions, nature, exemple) et les ajoute directement à la liste. Tu peux les modifier ensuite.",
   "tuto.pending.text": "« À valider » est dans « Plus », en bas à droite, et en raccourci sur l'accueil. « Plus » contient aussi Stats, Réglages et « Se déconnecter ». Claude complète tes cartes tout seul (traductions, nature, exemple) ; tu peux aussi ouvrir une liste et toucher « 🤖 Claude » puis « Mettre à jour ».",
   // Administration → Demandes à Claude
-  "amj.ad.h": "Mise à jour automatique",
-  "amj.ad.help": "L'appli dépose toute seule une demande à Claude dès qu'il manque des cases sur des cartes (après un ajout, un import, une génération, et au lancement). Les réponses sont appliquées directement, sans écraser ce que l'utilisateur a écrit. Le bouton « Mettre à jour » reste disponible.",
-  "amj.ad.on": "Activer la mise à jour automatique pour tous les comptes",
-  "amj.ad.max": "Nombre maximum de cartes par jour et par compte",
-  "amj.ad.unit": "cartes par jour et par compte",
-  "amj.ad.prevOn": "Activée : au plus {n} cartes par jour et par compte. Au-delà, les cartes attendent le lendemain, sans erreur.",
-  "amj.ad.prevOff": "Coupée : plus rien d'automatique (les demandes faites à la main restent possibles).",
-  "amj.ad.default": "(valeur par défaut, pas encore enregistrée)",
-  "amj.ad.invalid": "Nombre entier entre {a} et {b}.",
-  "amj.ad.saved": "Réglage enregistré",
-  "amj.ad.missing": "Lancez le script SQL de l'étape 80 (supabase-etape80.sql). Sans lui, rien n'est automatique.",
-  "amj.ad.used": "Mon compte aujourd'hui : {n} cartes demandées à Claude.",
-  "amj.ad.adminOnly": "Seul l'administrateur peut changer ce réglage."
 });

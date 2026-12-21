@@ -58,16 +58,5 @@ Object.assign(I18N.ko, {
   "img.err.wm": "위키미디어가 응답하지 않아요. 연결을 확인하고 다시 해 보세요.",
   "img.err.limit": "오늘은 이미지 제안이 너무 많아요. 내일 다시 해 보세요.",
   "img.err.copy": "이미지 {n}개를 복사하지 못했어요 (공간 또는 연결 문제). 카드는 이미지 없이 저장했어요.",
-  "img.err.done": "이미 처리된 제안이에요.",
-  "img.fcSize": "이미지",
-  "img.fcVal": "{mb} · 파일 {n}개",
-  "img.tab": "이미지",
-  "img.adm.sum": "대기 중인 이미지 {n}개",
-  "img.adm.none": "이미지가 없어요.",
-  "img.adm.proposed": "제안된 이미지",
-  "img.adm.current": "이 뜻의 현재 이미지",
-  "img.adm.done": "이미지를 승인했어요. 이제 공용 사전에 있어요.",
-  "img.adm.rejected": "이미지를 거절했어요",
-  "img.adm.gone": "제안된 파일이 더 이상 없어서 제안을 거절했어요.",
-  "img.adm.missing": "49단계 SQL 스크립트(supabase-etape49.sql)를 실행하세요."
+  "img.err.done": "이미 처리된 제안이에요."
 });

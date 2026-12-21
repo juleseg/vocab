@@ -322,7 +322,7 @@ const Guard = (() => {
         if (d) exportData(d, "copie-" + r.kind + "-" + who + "-" + todayStr(new Date(r.at)) + ".json");
       });
       const rs = el("button", "btn", t("gf.restore"));
-      rs.addEventListener("click", () => { if (close) close(); setTimeout(() => { importTarget = null; importFromText(r.json); }, 0); });
+      rs.addEventListener("click", () => { if (close) close(); setTimeout(() => { importFromText(r.json); }, 0); });
       if (r.note) btns.append(dl);   // copie d'un AUTRE compte (import de l'administration) : jamais restaurée dans celui-ci
       else btns.append(dl, rs);
       line.append(txt, btns);

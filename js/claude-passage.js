@@ -6,8 +6,8 @@
 // (RPC claude_last_run_get, au plus une fois par minute) ; dernière valeur gardée sur l'appareil (vocabfr.claudelastrun)
 // pour le hors connexion ; jamais notée : pas de ligne.
 // Affichage : dans le message « Claude passe environ toutes les X h » (queueCadenceText, js/queue.js : « Dernier passage à
-// 14 h 07 », heure locale de l'appareil) et dans Administration → Demandes à Claude (ClaudeRun.adminCard), avec une alerte
-// si Claude n'est pas passé depuis plus de 3 fois la fréquence réglée (aussi en haut de l'accueil de l'Administration).
+// 14 h 07 », heure locale de l'appareil). Étape 100 : la carte et l'alerte de l'administration sont dans le dashboard
+// (https://dashboard.nuagepean.fr/vocab-admin.html#claude).
 const ClaudeRun = (() => {
   const LS = "vocabfr.claudelastrun";
   const GAP = 60000;
@@ -30,15 +30,13 @@ const ClaudeRun = (() => {
       if (r && r.error) throw r.error;
       missing = false;
       if (set(r && r.data && r.data.at)) repaint();
-    } catch (e) { if (typeof alIsMissing === "function" && alIsMissing(e)) missing = true; }
+    } catch (e) { if (alIsMissing(e)) missing = true; }
     busy = false;
     return at;
   }
   function repaint() {
     try {
       if (currentScreen === "requests") renderRequests();
-      else if (currentScreen === "adminreq") renderAdminReq();
-      else if (currentScreen === "admin") renderAdmin();
     } catch (e) {}
   }
   // Heure locale : « 14 h 07 » (fr), « 14시 7분 » (ko), « 2:07 PM » (en).
@@ -62,33 +60,7 @@ const ClaudeRun = (() => {
     const c = (typeof Queue !== "undefined" && Queue.cadence && Queue.cadence()) || { value: 1, unit: "h" };
     return Math.max(1, Number(c.value) || 1) * (c.unit === "min" ? 60000 : 3600000);
   }
-  function cadText() {
-    const c = (typeof Queue !== "undefined" && Queue.cadence && Queue.cadence()) || { value: 1, unit: "h" };
-    return t(c.unit === "min" ? "cr.min" : "cr.h", { n: Math.max(1, Number(c.value) || 1) });
-  }
   // Pas passé depuis plus de 3 fois la fréquence réglée (connu seulement si une heure a déjà été notée).
   function stale() { return !!at && Date.now() - at.getTime() > 3 * cadMs(); }
-  function ago() {
-    const ms = Math.max(0, Date.now() - (at ? at.getTime() : Date.now()));
-    return ms < 3600000 ? t("cr.min", { n: Math.round(ms / 60000) }) : t("cr.h", { n: Math.round(ms / 360000) / 10 });
-  }
-  // Carte de l'administration (Demandes à Claude) : dernier passage + alerte.
-  function adminCard() {
-    fetch();
-    const c = el("div", "card cr-card" + (stale() ? " cr-stale" : ""));
-    c.appendChild(el("h3", "aq-h", t("cr.adminH")));
-    if (missing) { c.appendChild(el("div", "np-msg", t("cr.missing"))); return c; }
-    if (!at) { c.appendChild(el("p", "muted", t("cr.never"))); return c; }
-    c.appendChild(el("p", null, text()));
-    c.appendChild(el("p", stale() ? "q-err cr-alert" : "muted", stale() ? t("cr.alert", { h: ago() }) : t("cr.ok", { f: cadText() })));
-    return c;
-  }
-  // Alerte seule (accueil de l'Administration) : null si tout va bien.
-  function alertCard() {
-    fetch();
-    if (!stale()) return null;
-    const c = el("div", "card q-err cr-alert", t("cr.alert", { h: ago() }));
-    return c;
-  }
-  return { fetch, text, stale, adminCard, alertCard, get: () => at, isMissing: () => missing };
+  return { fetch, text, stale, get: () => at, isMissing: () => missing };
 })();

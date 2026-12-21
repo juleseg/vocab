@@ -37,6 +37,5 @@ Object.assign(I18N.ko, {
   "fu.why.l.delHere.remote": "목록이 여기서 삭제된 뒤 다른 기기에서 수정됐어요. 목록을 남겼어요.",
   "fu.why.l.delHere.local": "목록이 다른 기기에서 수정된 뒤 여기서 삭제됐어요. 목록을 삭제했어요.",
   "fu.why.l.revived.local": "한쪽에서 목록을 삭제했지만 그 뒤에 카드가 추가됐어요. 목록을 남겼어요.",
-  "al.k.merge": "기기 합치기",
   "save.migratedV9": "데이터를 업데이트했어요 (버전 9: 기기 합치기). 바로 전에 백업을 내보냈어요."
 });

@@ -24,9 +24,4 @@ Object.assign(I18N.fr, {
   "mom.set.notifLocal": "La notification du matin demande un compte en ligne.",
 
   // Administration → Notifications → Automatiques
-  "np.rule.morning_recall": "Rappel du matin",
-  "np.rule.morning_recall.d": "Le matin, aux comptes qui ont vu des cartes la veille au soir et ne les ont pas encore revues, à l'heure choisie par chaque compte dans ses Réglages (8 h par défaut ; coupée par le compte = rien), avant midi. Catégorie Rappels : compte dans la limite de 2 notifications par jour. La toucher ouvre le rappel du matin.",
-  "np.ru.userTime": "Heure choisie par chaque compte (Réglages → Rappel du matin).",
-  "np.tpl.morning_recall": "Rappel du matin",
-  "np.rule.goal_reminder.d": "Rien révisé aujourd'hui à l'heure choisie. Toucher la notification lance la micro-session « 2 minutes » (5 cartes à réviser)."
 });

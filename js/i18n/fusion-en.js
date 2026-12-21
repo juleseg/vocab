@@ -37,6 +37,5 @@ Object.assign(I18N.en, {
   "fu.why.l.delHere.remote": "List deleted here, then edited on another device. The list is kept.",
   "fu.why.l.delHere.local": "List edited on another device, then deleted here. The list is deleted.",
   "fu.why.l.revived.local": "List deleted on one side, but a card was added to it afterwards: the list is kept.",
-  "al.k.merge": "Devices merged",
   "save.migratedV9": "Data updated (version 9: merging devices). A backup was exported just before."
 });

@@ -190,20 +190,10 @@ Object.assign(I18N.fr, {
   "conflict.title": "Données différentes",
   "conflict.text": "Les données en ligne ont été modifiées sur un autre appareil ({rdate}, {rcards} cartes). Cet appareil a aussi des modifications non envoyées ({ldate}, {lcards} cartes). Lesquelles garder ?",
   "conflict.remote": "Garder les données en ligne", "conflict.local": "Garder celles de cet appareil",
-  "admin.title": "Administration", "admin.open": "Ouvrir l'administration", "admin.back": "‹ Réglages", "admin.refresh": "Actualiser",
-  "admin.loading": "Chargement…", "admin.error": "Impossible de charger les comptes", "admin.empty": "Aucun compte",
-  "admin.created": "Créé le {d}", "admin.last": "Dernière connexion : {d}", "admin.never": "jamais", "admin.cards": "{n} cartes",
-  "admin.you": "vous", "admin.isAdmin": "admin", "admin.mustChange": "PIN à changer",
-  "admin.resetPin": "Réinitialiser le code PIN", "admin.resetDone": "Code réinitialisé. Changement obligatoire à la prochaine connexion.",
-  "admin.export": "Exporter les données", "admin.import": "Importer des données",
-  "admin.importConfirm": "Remplacer toutes les données du compte « {id} » par ce contenu ? ({lists} listes, {cards} cartes)",
-  "admin.importDone": "Données importées dans le compte « {id} »",
-  "admin.copy": "Copier des dossiers ou des listes vers un autre compte", "admin.copyWhat": "Dossiers et listes à copier", "admin.copyTo": "Compte de destination",
-  "admin.copyHint": "Les cartes sont copiées sans la progression.", "admin.copyNone": "Choisissez au moins un dossier ou une liste",
-  "admin.copyDone": "{folders} dossiers, {lists} listes et {cards} cartes copiés vers « {id} »", "admin.noData": "Ce compte n'a aucune liste",
-  "admin.delete": "Supprimer le compte", "admin.del1": "Supprimer le compte « {id} » et toutes ses données ?",
-  "admin.del2": "Dernière confirmation : c'est définitif. Supprimer « {id} » ?", "admin.delDone": "Compte supprimé",
-  "admin.err": "L'action a échoué", "admin.noFolder": "Sans dossier"
+  "admin.back": "‹ Réglages", 
+  "admin.loading": "Chargement…", 
+  "admin.never": "jamais", 
+  "admin.importConfirm": "Remplacer toutes les données du compte « {id} » par ce contenu ? ({lists} listes, {cards} cartes)"
 });
 
 // --- Types de cartes (étape 16) ---

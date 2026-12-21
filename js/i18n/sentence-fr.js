@@ -47,8 +47,5 @@ Object.assign(I18N.fr, {
   "sn.setHint": "Après un « Trouvé », environ 1 carte sur 10 (3 par séance au plus) : écris une phrase avec le mot, Claude la corrige et l'explique. +5 XP par phrase envoyée, 10 par jour au plus.",
   "sn.open": "Voir mes phrases",
   "queue.kind.sentence": "Phrase",
-  "queue.err.sentday": "Tu as déjà envoyé 10 phrases ces dernières 24 heures. Reviens demain.",
-  "np.rule.sentence_reply": "Correction de ta phrase",
-  "np.rule.sentence_reply.d": "Quand Claude a corrigé une phrase écrite par le compte (« Ma phrase »). Catégorie Annonces : compte dans la limite de 2 notifications par jour.",
-  "np.tpl.sentence_reply": "Correction de ta phrase"
+  "queue.err.sentday": "Tu as déjà envoyé 10 phrases ces dernières 24 heures. Reviens demain."
 });

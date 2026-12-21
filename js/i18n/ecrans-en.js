@@ -73,7 +73,7 @@ Object.assign(I18N.en, {
   "ecr.kw.write": "write team message contact help",
   "ecr.kw.about": "about version what's new share the app",
   "ecr.kw.tuto": "tutorial help guide",
-  "ecr.kw.admin": "administration admin moderator",
+  "ecr.kw.admin": "administration admin dashboard",
   "ecr.kw.s_home": "home",
   "ecr.kw.s_review": "review session games quiz",
   "ecr.kw.s_lists": "lists folders cards words add",

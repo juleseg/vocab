@@ -103,6 +103,5 @@ Object.assign(I18N.fr, {
   "lt.copy.fail": "La copie de sécurité n'a pas pu être faite sur cet appareil. Rien n'a été modifié. Continuer quand même ?",
   "lt.copy.go": "Continuer sans copie",
 
-  "gf.k.lot": "Avant une modification par lots",
-  "al.k.batch": "Modification par lots"
+  "gf.k.lot": "Avant une modification par lots"
 });

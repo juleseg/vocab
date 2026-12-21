@@ -37,6 +37,5 @@ Object.assign(I18N.fr, {
   "fu.why.l.delHere.remote": "Liste supprimée ici, puis modifiée sur un autre appareil. La liste est gardée.",
   "fu.why.l.delHere.local": "Liste modifiée sur un autre appareil, puis supprimée ici. La liste est supprimée.",
   "fu.why.l.revived.local": "Liste supprimée d'un côté, mais une carte y a été ajoutée ensuite : la liste est gardée.",
-  "al.k.merge": "Fusion des appareils",
   "save.migratedV9": "Données mises à jour (version 9 : fusion des appareils). Une sauvegarde a été exportée juste avant."
 });

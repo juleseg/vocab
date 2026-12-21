@@ -47,8 +47,5 @@ Object.assign(I18N.ko, {
   "sn.setHint": "'알아요' 뒤에 카드 10장 중 약 1장(세션당 최대 3번): 그 단어로 문장을 쓰면 Claude가 첨삭하고 설명해 줘요. 보낸 문장당 +5 XP, 하루 최대 10개.",
   "sn.open": "내 문장 보기",
   "queue.kind.sentence": "문장",
-  "queue.err.sentday": "최근 24시간 동안 이미 10개를 보냈어요. 내일 다시 해 보세요.",
-  "np.rule.sentence_reply": "문장 첨삭 도착",
-  "np.rule.sentence_reply.d": "Claude가 계정이 쓴 문장('내 문장')을 첨삭했을 때. 공지 범주: 하루 2개 알림 제한에 포함돼요.",
-  "np.tpl.sentence_reply": "문장 첨삭 도착"
+  "queue.err.sentday": "최근 24시간 동안 이미 10개를 보냈어요. 내일 다시 해 보세요."
 });

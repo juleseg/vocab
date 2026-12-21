@@ -8,7 +8,6 @@
 // Étape 28 : séries façon Duolingo — objectif du jour, gels, badges, actions de l'admin.
 
 Object.assign(I18N.ko, {
-  "st28.missing": "이 기능을 사용하려면 Supabase에서 28단계 SQL 스크립트(supabase-etape28.sql)를 실행하세요.",
   "save.migratedV4": "데이터가 새 형식(버전 4: 연속 기록, 오늘의 목표, 보호권)으로 바뀌었습니다. 그 전에 백업을 내보냈습니다.",
   "home.streak": "연속 학습일",
   "settings.dailyGoal": "오늘의 목표 (카드 수)",
@@ -22,7 +21,6 @@ Object.assign(I18N.ko, {
   "sk.freezesLbl": "보호권",
   "sk.goalTitle": "오늘의 목표",
   "sk.goalCount": "{n} / {g}",
-  "sk.goalCards": "카드 {n}장",
   "sk.goalReached": "목표 달성! 오늘 연속 기록이 지켜졌어요 🔥",
   "sk.goalLeft": "{n}장 더 복습하면 오늘이 인정돼요.",
   "sk.goalDone": "🔥 오늘의 목표 달성! 연속 {n}일.",
@@ -44,39 +42,7 @@ Object.assign(I18N.ko, {
   "sk.badges": "배지",
   "sk.badgeName": "{n}일",
   "sk.badgeGot": "획득",
-  "sk.badgeTodo": "미획득",
-  "sk.fcLost": "연속 기록 끊김: {n}일, {d}.",
-  "sk.fcNoKey": "이 계정은 아직 28버전을 열지 않았습니다: 복습 기록으로 계산한 연속 기록입니다(하루 1장 이상).",
-  "sk.adjTitle": "연속 기록 변경 (관리자)",
-  "sk.adjSeen": "계정에서 확인함",
-  "sk.adjUnseen": "아직 확인 안 함",
-  "sk.adm.set": "연속 기록 수정",
-  "sk.adm.restore": "연속 기록 복구",
-  "sk.adm.freezes": "보호권 주기 / 회수",
-  "sk.adm.setDone": "연속 기록 수정: {b} → {n}일",
-  "sk.adm.restoreDone": "연속 기록 복구: {b} → {n}일",
-  "sk.adm.freezesDone": "보호권 {d} (현재 {n})",
-  "sk.adm.cur": "현재: 연속 {n}일 · 최고 {b}일 · 보호권 {f} / {m}.",
-  "sk.adm.newValue": "새 연속 기록 (일)",
-  "sk.adm.restoreAsk": "{d}에 {l}일 연속 기록이 끊겼습니다. {n}일로 되돌립니다.",
-  "sk.adm.delta": "줄 보호권 (+) 또는 회수할 보호권 (−)",
-  "sk.adm.deltaHint": "보호권은 최대 {m}개까지 보유할 수 있습니다.",
-  "sk.adm.reasonHint": "필수. 계정의 연속 기록과 활동 기록에 남습니다.",
-  "sk.adm.apply": "확인",
-  "sk.adm.done": "{id}: 연속 {n}일, 보호권 {f}개. 다음에 앱을 열 때 메시지가 표시됩니다.",
-  "sk.adm.err.reason": "사유를 입력하세요.",
-  "sk.adm.err.value": "올바른 값이 아닙니다.",
-  "sk.adm.err.nolost": "복구할 끊긴 연속 기록이 없습니다.",
-  "sk.adm.err.freezes_max": "이미 보호권이 최대입니다.",
-  "sk.adm.err.freezes_min": "회수할 보호권이 없습니다.",
-  "al.s.streak": "연속 기록 {b} → {v}",
-  "al.s.freezes": "보호권 {d} (이전: {b})",
-  "al.s.reason": "사유: {r}",
-  "al.a.admin_streak_set": "연속 기록 수정",
-  "al.a.admin_streak_restore": "연속 기록 복구",
-  "al.a.admin_streak_freezes": "보호권 주기 / 회수",
-  "fc.streakNote": "연속 기록: 오늘의 목표를 채운 날(보호권 포함). 계정 앱이 아직 처리하지 않은 빠진 날도 계산합니다(보호권 사용 또는 끊김).",
-  "dash.rk.streaksNote": "오늘의 목표를 채운 연속 일수(보호권 포함, 28버전 계정). 그 외: 하루 1장 이상 복습한 연속 일수."
+  "sk.badgeTodo": "미획득"
 });
 
 // Étape 29 : amis — demandes, blocage, stats visibles, classement de la semaine, confidentialité.
@@ -153,19 +119,7 @@ Object.assign(I18N.ko, {
   "am.priv.week": "이번 주 카드 수",
   "am.priv.success": "이번 주 정답률",
   "am.priv.badges": "배지",
-  "am.priv.ranking": "순위에 표시",
-  "am.fc.title": "친구",
-  "am.fc.friends": "친구",
-  "am.fc.incoming": "받은 요청 (대기 중)",
-  "am.fc.outgoing": "보낸 요청 (대기 중)",
-  "am.fc.blocked": "이 계정이 차단한 계정",
-  "am.fc.blockedBy": "이 계정을 차단한 계정",
-  "am.fc.none": "없음",
-  "am.fc.count": "친구 {n}명 · 대기 중인 요청 {p}개",
-  "al.k.friend_request": "친구 요청 보냄",
-  "al.k.friend_accept": "친구 요청 수락",
-  "al.k.friend_remove": "친구 삭제",
-  "al.k.friend_block": "계정 차단 (친구)"
+  "am.priv.ranking": "순위에 표시"
 });
 
 // Étape 30 : partage de listes et de dossiers (copie, liste commune, invitations, gestion, journal, fiche admin).
@@ -232,7 +186,6 @@ Object.assign(I18N.ko, {
   "sh.readOnlyReverted": "읽기 전용 공동 목록이라 수정이 취소됐어요.",
   "sh.byMe": "내가 공유함",
   "sh.byOwner": "{id}가 공유함",
-  "sh.folderWord": "폴더",
   "sh.flagTitle": "{id}가 수정함",
   "sh.gone": "「{name}」는 더 이상 나와 공유되지 않아요.",
   "sh.backPrivate": "「{name}」는 더 이상 공유되지 않아요 (목록은 남음).",
@@ -259,31 +212,6 @@ Object.assign(I18N.ko, {
   "sh.err.sh_bad": "잘못된 공유예요.",
   "sh.err.net": "연결이 없어요. 나중에 다시 시도하세요.",
   "sh.err.other": "서버 오류예요. 나중에 다시 시도하세요.",
-  "sh.fc.title": "공유",
-  "sh.fc.owned": "만든 공동 목록·폴더 ({n})",
-  "sh.fc.ownedOne": "소유자",
-  "sh.fc.member": "참여 중 ({n})",
-  "sh.fc.memberOne": "멤버",
-  "sh.fc.noMember": "멤버 없음",
-  "sh.fc.sent": "보낸 초대 ({n})",
-  "sh.fc.received": "받은 초대 ({n})",
-  "sh.fc.date": "날짜",
-  "sh.fc.to": "받는 사람",
-  "sh.fc.from": "보낸 사람",
-  "sh.fc.what": "내용",
-  "sh.fc.status": "상태",
-  "sh.st.pending": "대기 중",
-  "sh.st.accepted": "수락됨",
-  "sh.st.declined": "거절됨",
-  "sh.st.cancelled": "취소됨",
-  "sh.al.n": "친구 {n}명",
-  "sh.al.keep": "복사본 남김",
-  "am.priv.shared": "공유 목록 진도",
-  "al.k.share_sent": "공유: 초대 보냄",
-  "al.k.share_accepted": "공유: 초대 수락",
-  "al.k.share_declined": "공유: 초대 거절",
-  "al.k.share_member_removed": "공유: 멤버 내보냄",
-  "al.k.share_left": "공유: 목록 나감",
-  "al.k.share_deleted": "공유: 공동 목록 삭제"
+  "am.priv.shared": "공유 목록 진도"
 });
 

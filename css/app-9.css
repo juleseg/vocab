@@ -15,14 +15,6 @@
 .nrp-btns .btn{width:auto;min-height:40px;padding:6px 16px;margin:0}
 .nrp-btns .link-btn{min-height:40px;padding:6px 0}
 /* Carte « Rappel régulier » (Administration → Notifications → Inviter à activer, js/screens/admin-rappel.js). */
-.nra .nra-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.nra .nra-row input{max-width:100%}
-.nra .nra-state{margin:4px 0 10px}
-.nra .nra-prev{margin:6px 0 14px;pointer-events:none}
-.nra .nra-stats-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
-.nra .nra-stats-h select{width:auto}
-.nra .np-nums{grid-template-columns:repeat(4,1fr)}
-@media (max-width:380px){.nra .nra-row{grid-template-columns:1fr}.nra .np-nums{grid-template-columns:repeat(2,1fr)}}
 
 /* === RÉVISER : APPRENDRE / JOUER, « COMMENCER », « PLUS D'OPTIONS » (ÉTAPE 75) === */
 .rc-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -139,7 +131,7 @@ header.top { position: sticky; top: 0; z-index: 30; background: var(--bg); min-h
   padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(18px + env(safe-area-inset-left)); }
 header.top h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header.top .top-right { flex: 0 0 auto; gap: 2px; }
-.pv-sticky, .cem-bar { top: var(--syn-top); }
+.pv-sticky { top: var(--syn-top); }
 .syn-pill { position: relative; appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 52vw; padding: 6px 12px 6px 10px;
   border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
   font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; }
@@ -249,32 +241,9 @@ html[lang="ko"] .hl-row-t, html[lang="ko"] .hl-row-s, html[lang="ko"] .syn-head-
 /* Feuille « 🤖 Claude » d'une liste : ligne « Claude complète tes cartes tout seul ». */
 .amj-sheet { margin: 0 0 8px; font-size: 14px; }
 /* Administration → Demandes à Claude → « Mise à jour automatique ». */
-.amj-ad-on { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 8px; }
-.amj-ad-on input { width: 22px; height: 22px; flex: 0 0 auto; }
-.amj-ad-unit { align-self: center; color: var(--muted); font-size: 14px; }
-.amj-ad-used { margin: 10px 0 0; }
 html[lang="ko"] .cln-note, html[lang="ko"] .pvw-list li, html[lang="ko"] .amj-sheet { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* === VERSIONS : APPAREILS RESTÉS SUR UNE VERSION (ÉTAPE 81) === */
-.rvd-vers{display:flex;flex-direction:column;gap:6px}
-.rvd-tip{margin:0 0 2px}
-.rvd-vrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:0;border-radius:10px;
-  padding:10px 12px;min-height:44px;cursor:pointer;color:inherit;font:inherit}
-.rvd-vrow b{flex:0 0 auto}
-.rvd-vrow span{flex:1 1 auto;min-width:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.rvd-vrow .rvd-go{flex:0 0 auto;font-size:20px;line-height:1}
-.rvd-vrow.ok b{color:var(--ok)}
-.rvd-seg{margin:6px 0 10px}
-.rvd-sum{font-weight:600;margin:4px 0 8px}
-.rvd-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
-.rvd-q{flex:1 1 100%;min-width:0}
-.rvd-sort{flex:1 1 160px;min-width:0}
-.rvd-tools .dash-csv{flex:0 0 auto}
-.rvd-list{display:flex;flex-direction:column;gap:6px}
-.rvd-dev{background:var(--surface2);border-radius:10px;padding:8px 12px;min-width:0}
-.rvd-acc{font-weight:600;padding:0;min-height:32px;text-align:left;overflow-wrap:anywhere}
-.rvd-line{font-size:13px;overflow-wrap:anywhere}
-.rvd-ro{margin-top:10px}
 
 /* === CONSIGNES DE CONJUGAISON CLAIRES (ÉTAPE 83) === */
 /* Consigne « Conjugue be avec you — présent simple » : texte moyen, verbe et personne en gras et plus grands. */
@@ -305,35 +274,11 @@ html[lang="ko"] .cjq{word-break:keep-all}
 .sgl-pill{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,12px);min-height:44px;padding:8px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18);z-index:55;opacity:0;transition:opacity .25s,transform .25s;cursor:pointer}
 .sgl-pill.show{opacity:1;transform:translate(-50%,0)}
 /* Écran Administration → Signalements */
-.asg-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.asg-filters .field{margin:0}
-.asg-row{display:flex;flex-direction:column;gap:4px}
-.asg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.asg-words{font-size:16px;overflow-wrap:anywhere}
-.asg-sub{font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.asg-sub .link-btn{min-height:32px;padding:0;font-size:13px}
 .asg-st-open{background:var(--accent);color:var(--accent-text)}
 .asg-st-ignored{opacity:.7}
-.asg-btns{margin-top:6px}
-.asg-kv{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)}
-.asg-k{flex:none;min-width:88px;color:var(--muted);font-size:13px}
-.asg-v{flex:1;overflow-wrap:anywhere}
-@media (max-width:420px){.asg-filters{grid-template-columns:1fr 1fr}}
 
 /* === CLAUDE PROPOSE UNE CORRECTION POUR CHAQUE SIGNALEMENT (ÉTAPE 85) === */
 /* Ligne « 🤖 … » d'un signalement (Administration → Signalements) : champ, ancienne valeur barrée → nouvelle valeur. */
-.asg-ai{margin-top:4px;padding:8px 10px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;background:var(--surface2);font-size:14px;overflow-wrap:anywhere}
-.asg-ai.muted{border-left-color:var(--border);font-size:13px}
-.asg-ai[data-ai="refused"]{border-left-color:var(--border);opacity:.8}
-.asg-ai-h{font-size:13px;color:var(--muted);margin-bottom:2px}
-.asg-ai-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
-.asg-ai-f{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:1px 8px;white-space:nowrap}
-.asg-ai-old{color:var(--muted)}
-.asg-ai-ar{color:var(--muted)}
-.asg-ai-new{font-weight:700}
-.asg-ai-confirm p{margin:0 0 8px}
-.asg-ai-off{margin:0 0 6px;font-size:13px}
-.asg-ai-card .gen-chk{min-height:44px}
 
 /* === CONNEXION HORS LIGNE FIABLE (ÉTAPE 86) ===
    Phrase « Hors connexion » de l'écran de connexion (.cxl-hint), fenêtre « PIN changé » (.cxl-ask). js/connexion-locale.js. */
@@ -350,13 +295,6 @@ body.vm-locked{overflow:hidden}
 .vm-out{display:block;width:100%;margin-top:10px;padding:10px 8px;min-height:44px;background:none;border:0;color:var(--muted);
   font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .vm-out:disabled{opacity:.5}
-.vm-ad-lab{display:block;margin:12px 0 4px;font-size:14px;font-weight:600}
-.vm-ad-row{display:flex;gap:8px;align-items:center}
-.vm-ad-n{flex:1 1 auto;min-width:0;max-width:140px}
-.vm-ad-prev{margin:8px 0 0;font-weight:600}
-.vm-ad-on b{color:var(--warn)}
-.vm-ad-bad b,.np-msg.vm-ad-bad{color:var(--bad)}
-.vm-ad-warn{font-weight:600}
 
 /* === MODIFICATION PAR LOTS (ÉTAPE 89) === */
 /* Mode « Sélectionner » d'une liste (js/lots.js) : en-tête (Terminer, compteur, Tout sélectionner), case sur chaque carte,
@@ -433,12 +371,6 @@ ruby.rd > rt.rd-t { font-size: .5em; line-height: 1.2; font-weight: 400; color: 
 .undo-bar.crc-undo button{flex:0 0 auto;white-space:nowrap;min-height:44px}
 
 /* === BOUTON « COPIER EN PROMPT » (ÉTAPE 92) === */
-.cpi-box{margin:0 0 12px}
-.cpi-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.cpi-btn{min-height:44px}
-.cpi-ok{font-size:14px;font-weight:600;color:var(--accent)}
-.cpi-hint{margin:8px 0 4px}
-.cpi-ta{width:100%;box-sizing:border-box;font-size:14px;line-height:1.4;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 
 /* === NOUVELLES CARTES PAR PALIERS (ÉTAPE 93) === */
 #setNewCap{min-height:44px}
@@ -480,8 +412,6 @@ html.inst-on, html.inst-on body { overflow: hidden; }
   .inst-more { color: #9db4ff; }
   .inst-ok { background: #173a24; color: #c9f2d6; }
 }
-.inst-ad .inst-ad-on b { color: #1f7a3a; }
-.inst-ad #instAdToggle { margin-top: 8px; }
 
 /* Étape 96 : bouton 👁 pour afficher le mot de passe (js/compte-email.js) */
 .pwd-wrap { position: relative; }

@@ -9,7 +9,7 @@ function renderSettings() {
   if (document.activeElement !== gi) gi.value = Streak.goal();
   NewCap.renderSetting();   // nouvelles cartes par paliers (étape 93, js/paliers.js)
   $("#accountInfo").textContent = t("account.info", { id: Storage.getUser() || "" });
-  $("#adminCard").hidden = !(auth.mode === "supabase" && Mod.any());   // étape 66 : admin, ou modérateur avec au moins une case
+  AdminLink.renderCard();   // étape 100 : « Administration (dashboard) », admin seulement (js/admin-lien.js)
   $("#appVersion").textContent = t("settings.version", { v: APP_VERSION });
   renderLangCard();         // Réglages → Langues (profil de langues, étape 35)
   renderReviewCard();       // Réglages → Rythme de révision : choix actuel, ouvre l'écran #rythme (FSRS, étape 47)
@@ -89,7 +89,7 @@ function initSettings() {
   $("#btnExport").addEventListener("click", () => exportData());
   $("#btnLogout").addEventListener("click", () => { logout(); });
   $("#btnChangePin").addEventListener("click", openChangePin);
-  $("#btnAdmin").addEventListener("click", () => { location.hash = "#" + HASH_OF.admin; });
+  AdminLink.init();   // étape 100 : ouvre l'administration dans le dashboard
   $("#btnAboutSet").addEventListener("click", () => { location.hash = "#" + HASH_OF.about; });   // À propos (étape 39)
   $("#btnImport").addEventListener("click", openImport);
   $("#importFile").addEventListener("change", onImportFile);

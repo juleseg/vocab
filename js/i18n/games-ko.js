@@ -33,7 +33,5 @@ Object.assign(I18N.ko, {
   "gm.sum.reviewErrors": "틀린 카드 다시 보기 ({n}) · 카드 모드",
   "gm.record.pop": "새 기록: {n}!",
   "gm.sounds": "게임 소리",
-  "gm.soundsHint": "게임에서 맞히거나 틀릴 때 짧은 소리가 나요.",
-  "al.k.game": "게임",
-  "al.s.game": "{game} · 점수 {s} · 카드 {n}장 · 실수 {e} · {min}분"
+  "gm.soundsHint": "게임에서 맞히거나 틀릴 때 짧은 소리가 나요."
 });

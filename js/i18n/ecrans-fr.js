@@ -74,7 +74,7 @@ Object.assign(I18N.fr, {
   "ecr.kw.write": "écrire équipe message contact aide",
   "ecr.kw.about": "à propos version nouveautés partager l'appli",
   "ecr.kw.tuto": "tutoriel aide guide",
-  "ecr.kw.admin": "administration admin modérateur",
+  "ecr.kw.admin": "administration admin dashboard tableau de bord",
   "ecr.kw.s_home": "accueil",
   "ecr.kw.s_review": "réviser session jeux quiz",
   "ecr.kw.s_lists": "listes dossiers cartes mots ajouter",

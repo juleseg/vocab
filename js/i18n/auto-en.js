@@ -26,18 +26,5 @@ Object.assign(I18N.en, {
   "pvw.genPending": "{n} groups of cards need fixing in “Pending”.",
   "pvw.genPending1": "1 group of cards needs fixing in “Pending”.",
   "gen.help": "Claude creates complete cards (translations, part of speech, example) and adds them straight to the list. You can edit them afterwards.",
-  "tuto.pending.text": "“Pending” is under “More”, bottom right, and as a shortcut on Home. “More” also holds Stats, Settings and “Sign out”. Claude fills in your cards on its own (translations, part of speech, example); you can also open a list and tap “🤖 Claude” then “Update”.",
-  "amj.ad.h": "Automatic update",
-  "amj.ad.help": "The app sends Claude a request on its own whenever cards have empty fields (after adding, importing or generating cards, and at launch). Answers are applied directly, never overwriting what the user wrote. The “Update” button stays available.",
-  "amj.ad.on": "Turn on automatic update for all accounts",
-  "amj.ad.max": "Maximum number of cards per day and per account",
-  "amj.ad.unit": "cards per day and per account",
-  "amj.ad.prevOn": "On: at most {n} cards per day and per account. Beyond that, cards wait until the next day, with no error.",
-  "amj.ad.prevOff": "Off: nothing automatic any more (manual requests still work).",
-  "amj.ad.default": "(default value, not saved yet)",
-  "amj.ad.invalid": "Whole number between {a} and {b}.",
-  "amj.ad.saved": "Setting saved",
-  "amj.ad.missing": "Run the step 80 SQL script (supabase-etape80.sql). Without it, nothing is automatic.",
-  "amj.ad.used": "My account today: {n} cards requested from Claude.",
-  "amj.ad.adminOnly": "Only the administrator can change this setting."
+  "tuto.pending.text": "“Pending” is under “More”, bottom right, and as a shortcut on Home. “More” also holds Stats, Settings and “Sign out”. Claude fills in your cards on its own (translations, part of speech, example); you can also open a list and tap “🤖 Claude” then “Update”."
 });

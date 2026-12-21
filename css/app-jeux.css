@@ -255,28 +255,6 @@
 .rl-card .rl-go{width:100%;margin-top:8px;min-height:48px;font-size:17px}
 .rl-card .rl-msg{margin:4px 0 6px}
 body.rl-locked{overflow:hidden}
-.rl-kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:15px}
-.rl-kv span{color:var(--muted);flex-shrink:0;white-space:nowrap}
-.rl-kv b{text-align:right}
-.rl-devh{margin-top:12px}
-.rl-nums{grid-template-columns:repeat(2,1fr)}
-.np-num.rl-late b{color:var(--warn)}
-.rl-sub{font-weight:600;font-size:14px;margin:12px 0 6px}
-.rl-vers-list{display:flex;flex-wrap:wrap;gap:6px}
-.rl-chip{background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:13px}
-.rl-chip.ok{color:var(--ok);font-weight:600}
-.rl-late-list{display:flex;flex-direction:column;gap:6px}
-.rl-acc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;background:var(--surface2);border:0;border-radius:10px;
-  padding:8px 10px;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
-.rl-acc span{color:var(--muted);font-size:13px}
-.rl-check{display:flex;align-items:center;gap:10px;font-weight:600;margin:10px 0 2px;cursor:pointer}
-.rl-check input{width:22px;height:22px;accent-color:var(--accent)}
-.rl-auto{color:var(--warn)}
-.rl-pv{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.rl-pv-one{background:var(--surface2);border-radius:12px;padding:8px 10px;font-size:14px}
-.rl-pv-lang{font-size:11px;color:var(--muted);font-weight:700}
-.rl-pv-title{font-weight:700}
-.rl-pv-body{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 
 /* === IMAGES SUR LES CARTES (ÉTAPE 49) === */
 .ci-img{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;overflow:hidden;background:var(--surface2);cursor:zoom-in;flex:none;line-height:0}
@@ -327,28 +305,8 @@ body.rl-locked{overflow:hidden}
 .ci-quota{margin:-4px 0 10px}
 .ci-qwarn{color:var(--warn)}
 /* administration : images proposées */
-.ci-arow{display:flex;flex-direction:column;gap:8px}
-.ci-apics{display:flex;gap:12px;flex-wrap:wrap}
-.ci-apic{display:flex;flex-direction:column;align-items:center;gap:4px}
-.ci-athumb{width:110px;height:110px}
-.ci-ameta{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
 
 /* === SAUVEGARDES (ÉTAPE 50) === */
-.bk-sum .bk-go{width:100%;margin-top:10px;min-height:44px}
-.bk-note,.bk-msg{margin:8px 0 0;font-size:14px}
-.bk-private{color:var(--warn)}
-.bk-list{display:grid;gap:8px}
-.bk-row{padding:10px 12px;margin:0}
-.bk-row.bk-error{border:1px solid var(--bad)}
-.bk-file{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
-.bk-err{font-size:14px;color:var(--bad);overflow-wrap:anywhere;margin-top:6px}
-.bk-acts{margin-top:10px}
-.bk-acts .btn{min-height:44px;margin:0;padding:8px 6px;line-height:1.2;overflow-wrap:anywhere}
-.bk-extract select{width:100%}
-.dash-bk .dash-al-txt{overflow-wrap:anywhere}
 /* Nouveautés visibles (complément de l'étape 50) */
-.rl-news-row{display:grid;grid-template-columns:1fr 96px;gap:8px;margin:8px 0}
-.rl-news-row .input{width:100%;min-height:44px}
-.rl-news-prev{margin:4px 0 10px;font-size:14px}
 .ab-newsnote{margin:0 0 6px;font-size:14px}
 

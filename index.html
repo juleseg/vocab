@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="js/demenagement.js?v=5"></script>
 <title>Vocab</title>
-<link rel="stylesheet" href="css/app.css?v=98">
-<link rel="stylesheet" href="css/app-admin.css?v=98">
-<link rel="stylesheet" href="css/app-partage.css?v=98">
-<link rel="stylesheet" href="css/app-jeux.css?v=98">
-<link rel="stylesheet" href="css/app-amis.css?v=98">
-<link rel="stylesheet" href="css/app-methodes.css?v=98">
-<link rel="stylesheet" href="css/app-2.css?v=98">
-<link rel="stylesheet" href="css/app-3.css?v=98">
-<link rel="stylesheet" href="css/app-4.css?v=98">
-<link rel="stylesheet" href="css/app-5.css?v=98">
-<link rel="stylesheet" href="css/app-6.css?v=98">
-<link rel="stylesheet" href="css/app-7.css?v=98">
-<link rel="stylesheet" href="css/app-8.css?v=98">
-<link rel="stylesheet" href="css/app-9.css?v=98">
+<link rel="stylesheet" href="css/app.css?v=100">
+<link rel="stylesheet" href="css/app-commun.css?v=100">
+<link rel="stylesheet" href="css/app-partage.css?v=100">
+<link rel="stylesheet" href="css/app-jeux.css?v=100">
+<link rel="stylesheet" href="css/app-amis.css?v=100">
+<link rel="stylesheet" href="css/app-methodes.css?v=100">
+<link rel="stylesheet" href="css/app-2.css?v=100">
+<link rel="stylesheet" href="css/app-3.css?v=100">
+<link rel="stylesheet" href="css/app-4.css?v=100">
+<link rel="stylesheet" href="css/app-5.css?v=100">
+<link rel="stylesheet" href="css/app-6.css?v=100">
+<link rel="stylesheet" href="css/app-7.css?v=100">
+<link rel="stylesheet" href="css/app-8.css?v=100">
+<link rel="stylesheet" href="css/app-9.css?v=100">
 <!-- === PWA (appli installable) === -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f5bd3">
@@ -27,7 +27,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vocab">
-<script src="pwa.js?v=98" defer></script>
+<script src="pwa.js?v=100" defer></script>
 </head>
 <body>
 <div class="app">
@@ -150,39 +150,6 @@
     <!-- Amis (étape 29) -->
     <section class="screen" id="screen-friends"></section>
 
-    <!-- ÉCRAN : RÉGLAGES -->
-    <section class="screen" id="screen-admin"></section>
-
-    <!-- ÉCRAN : ADMINISTRATION — DEMANDES À CLAUDE (suivi, admin seulement) -->
-    <section class="screen" id="screen-adminreq"></section>
-
-    <!-- ÉCRAN : ADMINISTRATION — JOURNAL D'ACTIVITÉ (admin seulement) -->
-    <section class="screen" id="screen-adminlog"></section>
-
-    <!-- ÉCRAN : ADMINISTRATION — LISTE DES COMPTES (admin seulement, étape 25 : l'accueil admin est le tableau de bord) -->
-    <section class="screen" id="screen-adminacc"></section>
-    <!-- Fiche d'un compte (admin, étape 26) -->
-    <section class="screen" id="screen-adminfiche"></section>
-    <!-- Annonces et listes modèles (admin, étape 27) -->
-    <section class="screen" id="screen-adminann"></section>
-    <section class="screen" id="screen-admintpl"></section>
-    <!-- Notifications push (admin, étape 32) -->
-    <section class="screen" id="screen-adminpush"></section>
-    <!-- Dictionnaire commun (admin, étape 36) -->
-    <section class="screen" id="screen-admindict"></section>
-    <!-- Journal des erreurs (admin, étape 41) -->
-    <section class="screen" id="screen-adminerr"></section>
-    <section class="screen" id="screen-adminbk"></section>
-    <!-- Idées des utilisateurs (admin, étape 52) -->
-    <section class="screen" id="screen-adminidea"></section>
-    <!-- Messages (admin, étape 53) : conversations avec les comptes, messages prédéfinis -->
-    <section class="screen" id="screen-adminmsg"></section>
-    <!-- Équipes (admin, étape 54) -->
-    <section class="screen" id="screen-adminteam"></section>
-    <!-- Étape 66 : modérateurs et catégories (admin et super modos, js/screens/admin-moderateurs.js) -->
-    <section class="screen" id="screen-adminmod"></section>
-    <!-- Étape 84 : signalements de cartes (admin et modérateurs « Signalements », js/screens/admin-signalements.js) -->
-    <section class="screen" id="screen-adminsig"></section>
     <!-- À propos (étape 39) -->
     <section class="screen" id="screen-about"></section>
     <!-- Histoires avec mes mots (étape 45) -->
@@ -240,10 +207,11 @@
               <button class="btn" id="btnTutoSet" type="button" data-i18n="tuto.replay"></button>
             </div>
           </div>
-          <!-- Administration : admin, ou modérateur avec au moins une case (étape 66) -->
+          <!-- Administration : dans le dashboard nuagepean, lien pour l'admin seulement (étape 100, js/admin-lien.js) -->
           <div class="card" id="adminCard" hidden>
-            <h2 data-i18n="admin.title"></h2>
-            <button class="btn" id="btnAdmin" data-i18n="admin.open"></button>
+            <h2 data-i18n="adl.title"></h2>
+            <p class="muted" data-i18n="adl.hint"></p>
+            <button class="btn" id="btnAdmin" type="button" data-i18n="adl.open"></button>
           </div>
         </div></div>
 
@@ -361,296 +329,261 @@
 })();
 </script>
 <!-- Scripts de l'appli, dans l'ordre (scripts classiques, sans build). -->
-<script src="js/core.js?v=98"></script>
-<script src="js/errors.js?v=98"></script>
-<script src="js/languages.js?v=98"></script>
-<script src="js/i18n/ko.js?v=98"></script>
-<script src="js/i18n/fr.js?v=98"></script>
-<script src="js/i18n/en.js?v=98"></script>
-<script src="js/i18n/admin-ko.js?v=98"></script>
-<script src="js/i18n/admin-fr.js?v=98"></script>
-<script src="js/i18n/admin-en.js?v=98"></script>
-<script src="js/i18n/amis-ko.js?v=98"></script>
-<script src="js/i18n/amis-fr.js?v=98"></script>
-<script src="js/i18n/amis-en.js?v=98"></script>
-<script src="js/i18n/notifs-ko.js?v=98"></script>
-<script src="js/i18n/notifs-fr.js?v=98"></script>
-<script src="js/i18n/notifs-en.js?v=98"></script>
-<script src="js/i18n/dico-ko.js?v=98"></script>
-<script src="js/i18n/dico-fr.js?v=98"></script>
-<script src="js/i18n/dico-en.js?v=98"></script>
-<script src="js/i18n/tutorial-ko.js?v=98"></script>
-<script src="js/i18n/tutorial-fr.js?v=98"></script>
-<script src="js/i18n/tutorial-en.js?v=98"></script>
-<script src="js/i18n/errors-ko.js?v=98"></script>
-<script src="js/i18n/errors-fr.js?v=98"></script>
-<script src="js/i18n/errors-en.js?v=98"></script>
-<script src="js/i18n/games-ko.js?v=98"></script>
-<script src="js/i18n/games-fr.js?v=98"></script>
-<script src="js/i18n/games-en.js?v=98"></script>
-<script src="js/i18n/xp-ko.js?v=98"></script>
-<script src="js/i18n/xp-fr.js?v=98"></script>
-<script src="js/i18n/xp-en.js?v=98"></script>
-<script src="js/i18n/league-ko.js?v=98"></script>
-<script src="js/i18n/league-fr.js?v=98"></script>
-<script src="js/i18n/league-en.js?v=98"></script>
-<script src="js/i18n/story-ko.js?v=98"></script>
-<script src="js/i18n/story-fr.js?v=98"></script>
-<script src="js/i18n/story-en.js?v=98"></script>
-<script src="js/i18n/sentence-ko.js?v=98"></script>
-<script src="js/i18n/sentence-fr.js?v=98"></script>
-<script src="js/i18n/sentence-en.js?v=98"></script>
-<script src="js/i18n/listen-ko.js?v=98"></script>
-<script src="js/i18n/listen-fr.js?v=98"></script>
-<script src="js/i18n/listen-en.js?v=98"></script>
-<script src="js/i18n/fsrs-ko.js?v=98"></script>
-<script src="js/i18n/fsrs-fr.js?v=98"></script>
-<script src="js/i18n/fsrs-en.js?v=98"></script>
-<script src="js/i18n/release-ko.js?v=98"></script>
-<script src="js/i18n/release-fr.js?v=98"></script>
-<script src="js/i18n/release-en.js?v=98"></script>
-<script src="js/i18n/backup-ko.js?v=98"></script>
-<script src="js/i18n/backup-fr.js?v=98"></script>
-<script src="js/i18n/backup-en.js?v=98"></script>
-<script src="js/i18n/images-ko.js?v=98"></script>
-<script src="js/i18n/images-fr.js?v=98"></script>
-<script src="js/i18n/images-en.js?v=98"></script>
-<script src="js/i18n/ideas-ko.js?v=98"></script>
-<script src="js/i18n/ideas-fr.js?v=98"></script>
-<script src="js/i18n/ideas-en.js?v=98"></script>
-<script src="js/i18n/langs-ko.js?v=98"></script>
-<script src="js/i18n/langs-fr.js?v=98"></script>
-<script src="js/i18n/langs-en.js?v=98"></script>
-<script src="js/i18n/messages-ko.js?v=98"></script>
-<script src="js/i18n/messages-fr.js?v=98"></script>
-<script src="js/i18n/messages-en.js?v=98"></script>
-<script src="js/i18n/teams-ko.js?v=98"></script>
-<script src="js/i18n/teams-fr.js?v=98"></script>
-<script src="js/i18n/teams-en.js?v=98"></script>
-<script src="js/i18n/auditif-ko.js?v=98"></script>
-<script src="js/i18n/auditif-fr.js?v=98"></script>
-<script src="js/i18n/auditif-en.js?v=98"></script>
-<script src="js/i18n/difficiles-ko.js?v=98"></script>
-<script src="js/i18n/difficiles-fr.js?v=98"></script>
-<script src="js/i18n/difficiles-en.js?v=98"></script>
-<script src="js/i18n/genre-ko.js?v=98"></script>
-<script src="js/i18n/genre-fr.js?v=98"></script>
-<script src="js/i18n/genre-en.js?v=98"></script>
-<script src="js/i18n/moments-ko.js?v=98"></script>
-<script src="js/i18n/moments-fr.js?v=98"></script>
-<script src="js/i18n/moments-en.js?v=98"></script>
-<script src="js/i18n/doublons-ko.js?v=98"></script>
-<script src="js/i18n/doublons-fr.js?v=98"></script>
-<script src="js/i18n/doublons-en.js?v=98"></script>
-<script src="js/i18n/progres-ko.js?v=98"></script>
-<script src="js/i18n/progres-fr.js?v=98"></script>
-<script src="js/i18n/progres-en.js?v=98"></script>
-<script src="js/i18n/mod-ko.js?v=98"></script>
-<script src="js/i18n/mod-fr.js?v=98"></script>
-<script src="js/i18n/mod-en.js?v=98"></script>
-<script src="js/i18n/ecrans-ko.js?v=98"></script>
-<script src="js/i18n/ecrans-fr.js?v=98"></script>
-<script src="js/i18n/ecrans-en.js?v=98"></script>
-<script src="js/i18n/oreille-ko.js?v=98"></script>
-<script src="js/i18n/oreille-fr.js?v=98"></script>
-<script src="js/i18n/oreille-en.js?v=98"></script>
-<script src="js/i18n/mix-ko.js?v=98"></script>
-<script src="js/i18n/mix-fr.js?v=98"></script>
-<script src="js/i18n/mix-en.js?v=98"></script>
-<script src="js/i18n/accueil-ko.js?v=98"></script>
-<script src="js/i18n/accueil-fr.js?v=98"></script>
-<script src="js/i18n/accueil-en.js?v=98"></script>
-<script src="js/i18n/simple-ko.js?v=98"></script>
-<script src="js/i18n/simple-fr.js?v=98"></script>
-<script src="js/i18n/simple-en.js?v=98"></script>
-<script src="js/i18n/rappel-ko.js?v=98"></script>
-<script src="js/i18n/rappel-fr.js?v=98"></script>
-<script src="js/i18n/rappel-en.js?v=98"></script>
-<script src="js/i18n/simplif-ko.js?v=98"></script>
-<script src="js/i18n/simplif-fr.js?v=98"></script>
-<script src="js/i18n/simplif-en.js?v=98"></script>
-<script src="js/i18n/connus-ko.js?v=98"></script>
-<script src="js/i18n/connus-fr.js?v=98"></script>
-<script src="js/i18n/connus-en.js?v=98"></script>
-<script src="js/i18n/garde-ko.js?v=98"></script>
-<script src="js/i18n/garde-fr.js?v=98"></script>
-<script src="js/i18n/garde-en.js?v=98"></script>
-<script src="js/i18n/fusion-ko.js?v=98"></script>
-<script src="js/i18n/fusion-fr.js?v=98"></script>
-<script src="js/i18n/fusion-en.js?v=98"></script>
-<script src="js/i18n/synchro-ko.js?v=98"></script>
-<script src="js/i18n/synchro-fr.js?v=98"></script>
-<script src="js/i18n/synchro-en.js?v=98"></script>
-<script src="js/i18n/auto-ko.js?v=98"></script>
-<script src="js/i18n/auto-fr.js?v=98"></script>
-<script src="js/i18n/auto-en.js?v=98"></script>
-<script src="js/i18n/versions-ko.js?v=98"></script>
-<script src="js/i18n/versions-fr.js?v=98"></script>
-<script src="js/i18n/versions-en.js?v=98"></script>
-<script src="js/i18n/conjug-ko.js?v=98"></script>
-<script src="js/i18n/conjug-fr.js?v=98"></script>
-<script src="js/i18n/conjug-en.js?v=98"></script>
-<script src="js/i18n/signal-ko.js?v=98"></script>
-<script src="js/i18n/signal-fr.js?v=98"></script>
-<script src="js/i18n/signal-en.js?v=98"></script>
-<script src="js/i18n/sigclaude-ko.js?v=98"></script>
-<script src="js/i18n/sigclaude-fr.js?v=98"></script>
-<script src="js/i18n/sigclaude-en.js?v=98"></script>
-<script src="js/i18n/connlocal-ko.js?v=98"></script>
-<script src="js/i18n/connlocal-fr.js?v=98"></script>
-<script src="js/i18n/connlocal-en.js?v=98"></script>
-<script src="js/i18n/email-ko.js?v=98"></script>
-<script src="js/i18n/email-fr.js?v=98"></script>
-<script src="js/i18n/email-en.js?v=98"></script>
-<script src="js/i18n/vermin-ko.js?v=98"></script>
-<script src="js/i18n/vermin-fr.js?v=98"></script>
-<script src="js/i18n/vermin-en.js?v=98"></script>
-<script src="js/i18n/lots-ko.js?v=98"></script>
-<script src="js/i18n/lots-fr.js?v=98"></script>
-<script src="js/i18n/lots-en.js?v=98"></script>
-<script src="js/i18n/lecture-ko.js?v=98"></script>
-<script src="js/i18n/lecture-fr.js?v=98"></script>
-<script src="js/i18n/lecture-en.js?v=98"></script>
-<script src="js/i18n/corriger-ko.js?v=98"></script>
-<script src="js/i18n/corriger-fr.js?v=98"></script>
-<script src="js/i18n/corriger-en.js?v=98"></script>
-<script src="js/i18n/copieridee-ko.js?v=98"></script>
-<script src="js/i18n/copieridee-fr.js?v=98"></script>
-<script src="js/i18n/copieridee-en.js?v=98"></script>
-<script src="js/i18n/paliers-ko.js?v=98"></script>
-<script src="js/i18n/paliers-fr.js?v=98"></script>
-<script src="js/i18n/paliers-en.js?v=98"></script>
-<script src="js/i18n/installer-ko.js?v=98"></script>
-<script src="js/i18n/installer-fr.js?v=98"></script>
-<script src="js/i18n/installer-en.js?v=98"></script>
-<script src="js/i18n/ami-lien-ko.js?v=98"></script>
-<script src="js/i18n/ami-lien-fr.js?v=98"></script>
-<script src="js/i18n/ami-lien-en.js?v=98"></script>
-<script src="js/i18n/nuage-ko.js?v=98"></script>
-<script src="js/i18n/nuage-fr.js?v=98"></script>
-<script src="js/i18n/nuage-en.js?v=98"></script>
-<script src="js/fsrs.js?v=98"></script>
-<script src="js/release.js?v=98"></script>
-<script src="js/storage.js?v=98"></script>
-<script src="js/storage-sync.js?v=98"></script>
-<script src="js/storage-supabase.js?v=98"></script>
-<script src="js/garde-fou.js?v=98"></script>
-<script src="js/fusion.js?v=98"></script>
-<script src="js/cards.js?v=98"></script>
-<script src="js/langhelp.js?v=98"></script>
-<script src="js/auth.js?v=98"></script>
-<script src="js/connexion-locale.js?v=98"></script>
-<script src="js/compte-email.js?v=98"></script>
-<script src="js/nuage-sso.js?v=98"></script>
-<script src="js/version-minimale.js?v=98"></script>
-<script src="js/difficiles.js?v=98"></script>
-<script src="js/leitner.js?v=98"></script>
-<script src="js/paliers.js?v=98"></script>
-<script src="js/xp.js?v=98"></script>
-<script src="js/difficiles-ui.js?v=98"></script>
-<script src="js/genre.js?v=98"></script>
-<script src="js/modes/cartes.js?v=98"></script>
-<script src="js/modes/ecrit.js?v=98"></script>
-<script src="js/modes/interrogateur.js?v=98"></script>
-<script src="js/modes/tableau.js?v=98"></script>
-<script src="js/modes/jeux.js?v=98"></script>
-<script src="js/modes/qcm.js?v=98"></script>
-<script src="js/modes/course.js?v=98"></script>
-<script src="js/modes/paires.js?v=98"></script>
-<script src="js/modes/ordre.js?v=98"></script>
-<script src="js/modes/dictee.js?v=98"></script>
-<script src="js/modes/prononciation.js?v=98"></script>
-<script src="js/oreille-paires.js?v=98"></script>
-<script src="js/oreille.js?v=98"></script>
-<script src="js/mix.js?v=98"></script>
-<script src="js/screens/accueil.js?v=98"></script>
-<script src="js/screens/reviser.js?v=98"></script>
-<script src="js/reviser-choix.js?v=98"></script>
-<script src="js/screens/listes.js?v=98"></script>
-<script src="js/screens/listes-cartes.js?v=98"></script>
-<script src="js/listes-menus.js?v=98"></script>
-<script src="js/lots.js?v=98"></script>
-<script src="js/lecture.js?v=98"></script>
-<script src="js/corriger-carte.js?v=98"></script>
-<script src="js/screens/stats.js?v=98"></script>
-<script src="js/screens/reglages.js?v=98"></script>
-<script src="js/screens/a-valider.js?v=98"></script>
-<script src="js/screens/amis.js?v=98"></script>
-<script src="js/league.js?v=98"></script>
-<script src="js/duel.js?v=98"></script>
-<script src="js/moderation.js?v=98"></script>
-<script src="js/screens/admin.js?v=98"></script>
-<script src="js/screens/admin-dashboard.js?v=98"></script>
-<script src="js/screens/admin-demandes.js?v=98"></script>
-<script src="js/screens/admin-auto.js?v=98"></script>
-<script src="js/screens/admin-journal.js?v=98"></script>
-<script src="js/screens/admin-fiche.js?v=98"></script>
-<script src="js/screens/admin-comptes.js?v=98"></script>
-<script src="js/screens/admin-notifications.js?v=98"></script>
-<script src="js/screens/admin-notif-auto.js?v=98"></script>
-<script src="js/screens/admin-invite.js?v=98"></script>
-<script src="js/screens/admin-rappel.js?v=98"></script>
-<script src="js/screens/admin-release.js?v=98"></script>
-<script src="js/screens/admin-version-devices.js?v=98"></script>
-<script src="js/screens/admin-versionmin.js?v=98"></script>
-<script src="js/screens/admin-installer.js?v=98"></script>
-<script src="js/screens/admin-backups.js?v=98"></script>
-<script src="js/screens/admin-dictionnaire.js?v=98"></script>
-<script src="js/screens/admin-images.js?v=98"></script>
-<script src="js/screens/admin-doublons.js?v=98"></script>
-<script src="js/screens/admin-erreurs.js?v=98"></script>
-<script src="js/copier-idee.js?v=98"></script>
-<script src="js/screens/admin-idees.js?v=98"></script>
-<script src="js/screens/admin-messages.js?v=98"></script>
-<script src="js/screens/admin-equipes.js?v=98"></script>
-<script src="js/screens/admin-moderateurs.js?v=98"></script>
-<script src="js/screens/admin-signalements.js?v=98"></script>
-<script src="js/partage.js?v=98"></script>
-<script src="js/import.js?v=98"></script>
-<script src="js/completion.js?v=98"></script>
-<script src="js/echange-fichier.js?v=98"></script>
-<script src="js/generer.js?v=98"></script>
-<script src="js/generer-connus.js?v=98"></script>
-<script src="js/maj-listes.js?v=98"></script>
-<script src="js/claude-auto.js?v=98"></script>
-<script src="js/copier.js?v=98"></script>
-<script src="js/queue.js?v=98"></script>
-<script src="js/claude-passage.js?v=98"></script>
-<script src="js/auto-maj.js?v=98"></script>
-<script src="js/claude-nouveau.js?v=98"></script>
-<script src="js/conjugaison.js?v=98"></script>
-<script src="js/signalements.js?v=98"></script>
-<script src="js/signalements-claude.js?v=98"></script>
-<script src="js/dictionary.js?v=98"></script>
-<script src="js/doublons.js?v=98"></script>
-<script src="js/doublons-analyse.js?v=98"></script>
-<script src="js/images.js?v=98"></script>
-<script src="js/study.js?v=98"></script>
-<script src="js/story.js?v=98"></script>
-<script src="js/sentences.js?v=98"></script>
-<script src="js/ideas.js?v=98"></script>
-<script src="js/messages.js?v=98"></script>
-<script src="js/teams.js?v=98"></script>
-<script src="js/activity.js?v=98"></script>
-<script src="js/audio.js?v=98"></script>
-<script src="js/auditif.js?v=98"></script>
-<script src="js/notifications.js?v=98"></script>
-<script src="js/notif-invite.js?v=98"></script>
-<script src="js/accueil-notifs.js?v=98"></script>
-<script src="js/rappel-notifs.js?v=98"></script>
-<script src="js/moments.js?v=98"></script>
-<script src="js/progres.js?v=98"></script>
-<script src="js/changelog.js?v=98"></script>
-<script src="js/qrcode.js?v=98"></script>
-<script src="js/screens/a-propos.js?v=98"></script>
-<script src="js/tutorial.js?v=98"></script>
-<script src="js/hors-ligne.js?v=98"></script>
-<script src="js/screens/stockage.js?v=98"></script>
-<script src="js/synchro-ui.js?v=98"></script>
-<script src="js/ecrans.js?v=98"></script>
-<script src="js/ami-lien.js?v=98"></script>
-<script src="js/app.js?v=98"></script>
-<script src="js/installer.js?v=98"></script>
+<script src="js/core.js?v=100"></script>
+<script src="js/errors.js?v=100"></script>
+<script src="js/commun.js?v=100"></script>
+<script src="js/languages.js?v=100"></script>
+<script src="js/i18n/ko.js?v=100"></script>
+<script src="js/i18n/fr.js?v=100"></script>
+<script src="js/i18n/en.js?v=100"></script>
+<script src="js/i18n/commun-ko.js?v=100"></script>
+<script src="js/i18n/commun-fr.js?v=100"></script>
+<script src="js/i18n/commun-en.js?v=100"></script>
+<script src="js/i18n/amis-ko.js?v=100"></script>
+<script src="js/i18n/amis-fr.js?v=100"></script>
+<script src="js/i18n/amis-en.js?v=100"></script>
+<script src="js/i18n/notifs-ko.js?v=100"></script>
+<script src="js/i18n/notifs-fr.js?v=100"></script>
+<script src="js/i18n/notifs-en.js?v=100"></script>
+<script src="js/i18n/dico-ko.js?v=100"></script>
+<script src="js/i18n/dico-fr.js?v=100"></script>
+<script src="js/i18n/dico-en.js?v=100"></script>
+<script src="js/i18n/tutorial-ko.js?v=100"></script>
+<script src="js/i18n/tutorial-fr.js?v=100"></script>
+<script src="js/i18n/tutorial-en.js?v=100"></script>
+<script src="js/i18n/games-ko.js?v=100"></script>
+<script src="js/i18n/games-fr.js?v=100"></script>
+<script src="js/i18n/games-en.js?v=100"></script>
+<script src="js/i18n/xp-ko.js?v=100"></script>
+<script src="js/i18n/xp-fr.js?v=100"></script>
+<script src="js/i18n/xp-en.js?v=100"></script>
+<script src="js/i18n/league-ko.js?v=100"></script>
+<script src="js/i18n/league-fr.js?v=100"></script>
+<script src="js/i18n/league-en.js?v=100"></script>
+<script src="js/i18n/story-ko.js?v=100"></script>
+<script src="js/i18n/story-fr.js?v=100"></script>
+<script src="js/i18n/story-en.js?v=100"></script>
+<script src="js/i18n/sentence-ko.js?v=100"></script>
+<script src="js/i18n/sentence-fr.js?v=100"></script>
+<script src="js/i18n/sentence-en.js?v=100"></script>
+<script src="js/i18n/listen-ko.js?v=100"></script>
+<script src="js/i18n/listen-fr.js?v=100"></script>
+<script src="js/i18n/listen-en.js?v=100"></script>
+<script src="js/i18n/fsrs-ko.js?v=100"></script>
+<script src="js/i18n/fsrs-fr.js?v=100"></script>
+<script src="js/i18n/fsrs-en.js?v=100"></script>
+<script src="js/i18n/release-ko.js?v=100"></script>
+<script src="js/i18n/release-fr.js?v=100"></script>
+<script src="js/i18n/release-en.js?v=100"></script>
+<script src="js/i18n/images-ko.js?v=100"></script>
+<script src="js/i18n/images-fr.js?v=100"></script>
+<script src="js/i18n/images-en.js?v=100"></script>
+<script src="js/i18n/ideas-ko.js?v=100"></script>
+<script src="js/i18n/ideas-fr.js?v=100"></script>
+<script src="js/i18n/ideas-en.js?v=100"></script>
+<script src="js/i18n/langs-ko.js?v=100"></script>
+<script src="js/i18n/langs-fr.js?v=100"></script>
+<script src="js/i18n/langs-en.js?v=100"></script>
+<script src="js/i18n/messages-ko.js?v=100"></script>
+<script src="js/i18n/messages-fr.js?v=100"></script>
+<script src="js/i18n/messages-en.js?v=100"></script>
+<script src="js/i18n/teams-ko.js?v=100"></script>
+<script src="js/i18n/teams-fr.js?v=100"></script>
+<script src="js/i18n/teams-en.js?v=100"></script>
+<script src="js/i18n/auditif-ko.js?v=100"></script>
+<script src="js/i18n/auditif-fr.js?v=100"></script>
+<script src="js/i18n/auditif-en.js?v=100"></script>
+<script src="js/i18n/difficiles-ko.js?v=100"></script>
+<script src="js/i18n/difficiles-fr.js?v=100"></script>
+<script src="js/i18n/difficiles-en.js?v=100"></script>
+<script src="js/i18n/genre-ko.js?v=100"></script>
+<script src="js/i18n/genre-fr.js?v=100"></script>
+<script src="js/i18n/genre-en.js?v=100"></script>
+<script src="js/i18n/moments-ko.js?v=100"></script>
+<script src="js/i18n/moments-fr.js?v=100"></script>
+<script src="js/i18n/moments-en.js?v=100"></script>
+<script src="js/i18n/doublons-ko.js?v=100"></script>
+<script src="js/i18n/doublons-fr.js?v=100"></script>
+<script src="js/i18n/doublons-en.js?v=100"></script>
+<script src="js/i18n/progres-ko.js?v=100"></script>
+<script src="js/i18n/progres-fr.js?v=100"></script>
+<script src="js/i18n/progres-en.js?v=100"></script>
+<script src="js/i18n/mod-ko.js?v=100"></script>
+<script src="js/i18n/mod-fr.js?v=100"></script>
+<script src="js/i18n/mod-en.js?v=100"></script>
+<script src="js/i18n/ecrans-ko.js?v=100"></script>
+<script src="js/i18n/ecrans-fr.js?v=100"></script>
+<script src="js/i18n/ecrans-en.js?v=100"></script>
+<script src="js/i18n/oreille-ko.js?v=100"></script>
+<script src="js/i18n/oreille-fr.js?v=100"></script>
+<script src="js/i18n/oreille-en.js?v=100"></script>
+<script src="js/i18n/mix-ko.js?v=100"></script>
+<script src="js/i18n/mix-fr.js?v=100"></script>
+<script src="js/i18n/mix-en.js?v=100"></script>
+<script src="js/i18n/accueil-ko.js?v=100"></script>
+<script src="js/i18n/accueil-fr.js?v=100"></script>
+<script src="js/i18n/accueil-en.js?v=100"></script>
+<script src="js/i18n/simple-ko.js?v=100"></script>
+<script src="js/i18n/simple-fr.js?v=100"></script>
+<script src="js/i18n/simple-en.js?v=100"></script>
+<script src="js/i18n/rappel-ko.js?v=100"></script>
+<script src="js/i18n/rappel-fr.js?v=100"></script>
+<script src="js/i18n/rappel-en.js?v=100"></script>
+<script src="js/i18n/simplif-ko.js?v=100"></script>
+<script src="js/i18n/simplif-fr.js?v=100"></script>
+<script src="js/i18n/simplif-en.js?v=100"></script>
+<script src="js/i18n/connus-ko.js?v=100"></script>
+<script src="js/i18n/connus-fr.js?v=100"></script>
+<script src="js/i18n/connus-en.js?v=100"></script>
+<script src="js/i18n/garde-ko.js?v=100"></script>
+<script src="js/i18n/garde-fr.js?v=100"></script>
+<script src="js/i18n/garde-en.js?v=100"></script>
+<script src="js/i18n/fusion-ko.js?v=100"></script>
+<script src="js/i18n/fusion-fr.js?v=100"></script>
+<script src="js/i18n/fusion-en.js?v=100"></script>
+<script src="js/i18n/synchro-ko.js?v=100"></script>
+<script src="js/i18n/synchro-fr.js?v=100"></script>
+<script src="js/i18n/synchro-en.js?v=100"></script>
+<script src="js/i18n/auto-ko.js?v=100"></script>
+<script src="js/i18n/auto-fr.js?v=100"></script>
+<script src="js/i18n/auto-en.js?v=100"></script>
+<script src="js/i18n/conjug-ko.js?v=100"></script>
+<script src="js/i18n/conjug-fr.js?v=100"></script>
+<script src="js/i18n/conjug-en.js?v=100"></script>
+<script src="js/i18n/signal-ko.js?v=100"></script>
+<script src="js/i18n/signal-fr.js?v=100"></script>
+<script src="js/i18n/signal-en.js?v=100"></script>
+<script src="js/i18n/sigclaude-ko.js?v=100"></script>
+<script src="js/i18n/sigclaude-fr.js?v=100"></script>
+<script src="js/i18n/sigclaude-en.js?v=100"></script>
+<script src="js/i18n/connlocal-ko.js?v=100"></script>
+<script src="js/i18n/connlocal-fr.js?v=100"></script>
+<script src="js/i18n/connlocal-en.js?v=100"></script>
+<script src="js/i18n/email-ko.js?v=100"></script>
+<script src="js/i18n/email-fr.js?v=100"></script>
+<script src="js/i18n/email-en.js?v=100"></script>
+<script src="js/i18n/vermin-ko.js?v=100"></script>
+<script src="js/i18n/vermin-fr.js?v=100"></script>
+<script src="js/i18n/vermin-en.js?v=100"></script>
+<script src="js/i18n/lots-ko.js?v=100"></script>
+<script src="js/i18n/lots-fr.js?v=100"></script>
+<script src="js/i18n/lots-en.js?v=100"></script>
+<script src="js/i18n/lecture-ko.js?v=100"></script>
+<script src="js/i18n/lecture-fr.js?v=100"></script>
+<script src="js/i18n/lecture-en.js?v=100"></script>
+<script src="js/i18n/corriger-ko.js?v=100"></script>
+<script src="js/i18n/corriger-fr.js?v=100"></script>
+<script src="js/i18n/corriger-en.js?v=100"></script>
+<script src="js/i18n/paliers-ko.js?v=100"></script>
+<script src="js/i18n/paliers-fr.js?v=100"></script>
+<script src="js/i18n/paliers-en.js?v=100"></script>
+<script src="js/i18n/installer-ko.js?v=100"></script>
+<script src="js/i18n/installer-fr.js?v=100"></script>
+<script src="js/i18n/installer-en.js?v=100"></script>
+<script src="js/i18n/ami-lien-ko.js?v=100"></script>
+<script src="js/i18n/ami-lien-fr.js?v=100"></script>
+<script src="js/i18n/ami-lien-en.js?v=100"></script>
+<script src="js/i18n/nuage-ko.js?v=100"></script>
+<script src="js/i18n/nuage-fr.js?v=100"></script>
+<script src="js/i18n/nuage-en.js?v=100"></script>
+<script src="js/i18n/admin-lien-ko.js?v=100"></script>
+<script src="js/i18n/admin-lien-fr.js?v=100"></script>
+<script src="js/i18n/admin-lien-en.js?v=100"></script>
+<script src="js/fsrs.js?v=100"></script>
+<script src="js/release.js?v=100"></script>
+<script src="js/storage.js?v=100"></script>
+<script src="js/storage-sync.js?v=100"></script>
+<script src="js/storage-supabase.js?v=100"></script>
+<script src="js/garde-fou.js?v=100"></script>
+<script src="js/fusion.js?v=100"></script>
+<script src="js/cards.js?v=100"></script>
+<script src="js/langhelp.js?v=100"></script>
+<script src="js/auth.js?v=100"></script>
+<script src="js/connexion-locale.js?v=100"></script>
+<script src="js/compte-email.js?v=100"></script>
+<script src="js/nuage-sso.js?v=100"></script>
+<script src="js/version-minimale.js?v=100"></script>
+<script src="js/difficiles.js?v=100"></script>
+<script src="js/leitner.js?v=100"></script>
+<script src="js/paliers.js?v=100"></script>
+<script src="js/xp.js?v=100"></script>
+<script src="js/difficiles-ui.js?v=100"></script>
+<script src="js/genre.js?v=100"></script>
+<script src="js/modes/cartes.js?v=100"></script>
+<script src="js/modes/ecrit.js?v=100"></script>
+<script src="js/modes/interrogateur.js?v=100"></script>
+<script src="js/modes/tableau.js?v=100"></script>
+<script src="js/modes/jeux.js?v=100"></script>
+<script src="js/modes/qcm.js?v=100"></script>
+<script src="js/modes/course.js?v=100"></script>
+<script src="js/modes/paires.js?v=100"></script>
+<script src="js/modes/ordre.js?v=100"></script>
+<script src="js/modes/dictee.js?v=100"></script>
+<script src="js/modes/prononciation.js?v=100"></script>
+<script src="js/oreille-paires.js?v=100"></script>
+<script src="js/oreille.js?v=100"></script>
+<script src="js/mix.js?v=100"></script>
+<script src="js/screens/accueil.js?v=100"></script>
+<script src="js/screens/reviser.js?v=100"></script>
+<script src="js/reviser-choix.js?v=100"></script>
+<script src="js/screens/listes.js?v=100"></script>
+<script src="js/screens/listes-cartes.js?v=100"></script>
+<script src="js/listes-menus.js?v=100"></script>
+<script src="js/lots.js?v=100"></script>
+<script src="js/lecture.js?v=100"></script>
+<script src="js/corriger-carte.js?v=100"></script>
+<script src="js/screens/stats.js?v=100"></script>
+<script src="js/screens/reglages.js?v=100"></script>
+<script src="js/screens/a-valider.js?v=100"></script>
+<script src="js/screens/amis.js?v=100"></script>
+<script src="js/league.js?v=100"></script>
+<script src="js/duel.js?v=100"></script>
+<script src="js/partage.js?v=100"></script>
+<script src="js/import.js?v=100"></script>
+<script src="js/completion.js?v=100"></script>
+<script src="js/echange-fichier.js?v=100"></script>
+<script src="js/generer.js?v=100"></script>
+<script src="js/generer-connus.js?v=100"></script>
+<script src="js/maj-listes.js?v=100"></script>
+<script src="js/claude-auto.js?v=100"></script>
+<script src="js/copier.js?v=100"></script>
+<script src="js/queue.js?v=100"></script>
+<script src="js/claude-passage.js?v=100"></script>
+<script src="js/auto-maj.js?v=100"></script>
+<script src="js/claude-nouveau.js?v=100"></script>
+<script src="js/conjugaison.js?v=100"></script>
+<script src="js/signalements.js?v=100"></script>
+<script src="js/signalements-claude.js?v=100"></script>
+<script src="js/dictionary.js?v=100"></script>
+<script src="js/doublons.js?v=100"></script>
+<script src="js/images.js?v=100"></script>
+<script src="js/study.js?v=100"></script>
+<script src="js/story.js?v=100"></script>
+<script src="js/sentences.js?v=100"></script>
+<script src="js/ideas.js?v=100"></script>
+<script src="js/messages.js?v=100"></script>
+<script src="js/teams.js?v=100"></script>
+<script src="js/activity.js?v=100"></script>
+<script src="js/audio.js?v=100"></script>
+<script src="js/auditif.js?v=100"></script>
+<script src="js/notifications.js?v=100"></script>
+<script src="js/notif-invite.js?v=100"></script>
+<script src="js/accueil-notifs.js?v=100"></script>
+<script src="js/rappel-notifs.js?v=100"></script>
+<script src="js/moments.js?v=100"></script>
+<script src="js/progres.js?v=100"></script>
+<script src="js/changelog.js?v=100"></script>
+<script src="js/qrcode.js?v=100"></script>
+<script src="js/screens/a-propos.js?v=100"></script>
+<script src="js/tutorial.js?v=100"></script>
+<script src="js/hors-ligne.js?v=100"></script>
+<script src="js/screens/stockage.js?v=100"></script>
+<script src="js/synchro-ui.js?v=100"></script>
+<script src="js/ecrans.js?v=100"></script>
+<script src="js/ami-lien.js?v=100"></script>
+<script src="js/admin-lien.js?v=100"></script>
+<script src="js/app.js?v=100"></script>
+<script src="js/installer.js?v=100"></script>
 <!-- === FIABILITÉ DU CHARGEMENT (étape 62), partie 2 : après le chargement de la page, si l'appli ne s'est pas lancée
      (window.App absent, js/app.js absent, ou un script de l'appli non chargé : voir partie 1), bandeau simple
      « Chargement incomplet (connexion instable). Recharger » dans la langue connue (sinon celle du navigateur).

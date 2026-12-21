@@ -16,25 +16,22 @@ function applyTheme() {
 }
 
 // === NAVIGATION ===
-const SCREENS = ["home", "review", "lists", "stats", "pending", "friends", "settings", "admin", "requests", "adminreq", "adminlog", "adminacc", "adminfiche", "adminann", "admintpl", "adminpush", "admindict", "adminerr", "adminbk", "about", "stories", "rhythm", "ideas", "adminidea", "messages", "adminmsg", "team", "adminteam", "auditory", "sentences", "adminmod", "adminsig"];
-const HASH_OF = { home: "home", review: "review", lists: "lists", stats: "stats", pending: "a-valider", friends: "amis", settings: "reglages", admin: "admin", requests: "demandes", adminreq: "admin-demandes", adminlog: "admin-journal", adminacc: "admin-comptes", adminfiche: "admin-fiche", adminann: "admin-annonces", admintpl: "admin-modeles", adminpush: "admin-notifications", admindict: "admin-dictionnaire", adminerr: "admin-erreurs", adminbk: "admin-sauvegardes", about: "a-propos", stories: "histoires", rhythm: "rythme", ideas: "idees", adminidea: "admin-idees", messages: "messages", adminmsg: "admin-messages", team: "equipe", adminteam: "admin-equipes", auditory: "auditif", sentences: "phrases", adminmod: "admin-moderateurs", adminsig: "admin-signalements" }; // "settings" est réservé dans l'URL
-const ADMIN_SCREENS = ["admin", "adminreq", "adminlog", "adminacc", "adminfiche", "adminann", "admintpl", "adminpush", "admindict", "adminerr", "adminbk", "adminidea", "adminmsg", "adminteam", "adminmod", "adminsig"];
-const ADMIN_SB_SCREENS = ["adminreq", "adminlog", "adminfiche", "adminann", "admintpl", "adminpush", "admindict", "adminerr", "adminbk", "adminidea", "adminmsg", "adminteam", "adminmod", "adminsig"];   // mode Supabase seulement
+// Étape 100 : plus d'écrans d'administration (dashboard nuagepean, js/admin-lien.js) ; anciens liens #admin… → AdminLink.
+const SCREENS = ["home", "review", "lists", "stats", "pending", "friends", "settings", "requests", "about", "stories", "rhythm", "ideas", "messages", "team", "auditory", "sentences"];
+const HASH_OF = { home: "home", review: "review", lists: "lists", stats: "stats", pending: "a-valider", friends: "amis", settings: "reglages", requests: "demandes", about: "a-propos", stories: "histoires", rhythm: "rythme", ideas: "idees", messages: "messages", team: "equipe", auditory: "auditif", sentences: "phrases" }; // "settings" est réservé dans l'URL
 let currentScreen = "home";
 
 function screenFromHash() {
   const h = (location.hash || "").replace("#", "");
   if (typeof Ecr !== "undefined" && Ecr.isFullHash(h)) return "settings";   // étape 67 : section des Réglages en plein écran (#reglages-<section>)
+  // Étape 100 : ancien écran d'administration → Réglages (et le dashboard pour l'admin, une fois connecté).
+  if (typeof AdminLink !== "undefined" && AdminLink.isOld(h)) { if (Storage.getUser()) AdminLink.redirect(h); return "settings"; }
   return SCREENS.find(s => HASH_OF[s] === h) || "home";
 }
 function showScreen(name) {
   if (!Storage.getUser()) { showAuth(auth.view); return; } // personne de connecté : écran de connexion
   const prevScreen = currentScreen;
   currentScreen = SCREENS.includes(name) ? name : "home";
-  // Étape 66 : Administration = admin, ou modérateur (écrans filtrés selon ses cases, js/moderation.js) ; cases relues au passage.
-  if (ADMIN_SCREENS.includes(currentScreen) || currentScreen === "settings") Mod.refresh(currentScreen === "admin");
-  if (ADMIN_SCREENS.includes(currentScreen) && !Mod.canScreen(currentScreen)) currentScreen = "settings";
-  if (ADMIN_SB_SCREENS.includes(currentScreen) && auth.mode !== "supabase") currentScreen = "admin";
   if (currentScreen === "requests" && !Queue.usable()) currentScreen = "settings"; // Demandes à Claude : mode Supabase seulement
   document.querySelectorAll(".screen").forEach(el => el.classList.toggle("active", el.id === "screen-" + currentScreen));
   document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("active", b.dataset.nav === currentScreen || (currentScreen === "stories" && b.dataset.nav === "lists") || (currentScreen === "rhythm" && b.dataset.nav === "settings") || (currentScreen === "auditory" && b.dataset.nav === "settings") || (currentScreen === "sentences" && b.dataset.nav === "stats") || (currentScreen === "ideas" && b.dataset.nav === "settings") || (currentScreen === "messages" && b.dataset.nav === "friends") || (currentScreen === "team" && b.dataset.nav === "friends")));   // étape 53 : Messages → Amis ; étape 54 : Équipe → Amis
@@ -165,31 +162,15 @@ function renderScreen() {
   else if (currentScreen === "pending") renderPending();
   else if (currentScreen === "settings") renderSettings();
   else if (currentScreen === "friends") renderFriends();
-  else if (currentScreen === "admin") renderAdmin();
   else if (currentScreen === "requests") renderRequests();
-  else if (currentScreen === "adminreq") renderAdminReq();
-  else if (currentScreen === "adminlog") renderAdminLog();
-  else if (currentScreen === "adminacc") renderAdminAccounts();
-  else if (currentScreen === "adminfiche") renderAdminFiche();
-  else if (currentScreen === "adminann") renderAdminAnn();
-  else if (currentScreen === "admintpl") renderAdminTpl();
-  else if (currentScreen === "adminpush") renderAdminPush();   // notifications push (étape 32)
-  else if (currentScreen === "admindict") renderAdminDict();   // dictionnaire commun (étape 36)
-  else if (currentScreen === "adminerr") renderAdminErrors();   // journal des erreurs (étape 41)
-  else if (currentScreen === "adminbk") renderAdminBackups();   // sauvegardes (étape 50)
   else if (currentScreen === "about") renderAbout();   // À propos (étape 39)
   else if (currentScreen === "stories") renderStories();   // histoires (étape 45)
   else if (currentScreen === "rhythm") renderRhythm();   // rythme de révision (étape 47)
   else if (currentScreen === "auditory") renderAuditory();   // apprentissage auditif (étape 55, js/auditif.js)
   else if (currentScreen === "sentences") renderSentences();   // mes phrases (étape 58, js/sentences.js)
   else if (currentScreen === "ideas") renderIdeas();   // mes idées (étape 52)
-  else if (currentScreen === "adminidea") renderAdminIdeas();   // idées des utilisateurs (admin, étape 52)
   else if (currentScreen === "messages") renderMessages();   // messages reçus et fil de l'équipe (étape 53)
-  else if (currentScreen === "adminmsg") renderAdminMessages();   // messages (admin, étape 53)
   else if (currentScreen === "team") renderTeam();   // équipe (étape 54)
-  else if (currentScreen === "adminteam") renderAdminTeams();   // équipes (admin, étape 54)
-  else if (currentScreen === "adminmod") renderAdminMods();   // modérateurs (étape 66, js/screens/admin-moderateurs.js)
-  else if (currentScreen === "adminsig") renderAdminReports();   // signalements de cartes (étape 84, js/screens/admin-signalements.js)
   renderPendingBadge();
   Friends.renderBadge();   // demandes d'amis reçues (étape 29)
   Streak.showNotices();   // messages de série en attente (pas pendant une session de révision)

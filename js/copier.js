@@ -4,8 +4,6 @@
 // Bouton « 📋 Copier » : met dans le presse-papiers le texte de propositions, une par ligne, pour les coller dans une
 // conversation avec Claude. Format : « mot | champ | valeur actuelle → valeur proposée | liste » (— pour une case vide).
 // - « À valider » (js/screens/a-valider.js) : choix « Tout (N) » (lignes des filtres en cours) ou « Sélection (N) ».
-// - Administration → Dictionnaire → Propositions (js/screens/admin-dictionnaire.js) : même choix (page affichée / sélection).
-// - Administration → Dictionnaire → Faux doublons (js/screens/admin-doublons.js) : un bouton par cas.
 // Textes : clés cpy.* (js/i18n/simple-<langue>.js). Styles : .cpy-* (css/app-8.css).
 const CPY_SEP = " | ";
 
@@ -74,32 +72,3 @@ function cpyPendingBtn(vis) {
   });
 }
 
-// --- Administration → Dictionnaire → Propositions ---
-function cpyAdPropLine(r) {
-  return [adWords(r.vals), adFieldLabel(r.lang, r.field, r.tr_lang),
-    cpyVal(adValText(r.field, r.lang, r.old_value)) + " → " + cpyVal(adValText(r.field, r.lang, r.new_value)),
-    t("dict.by", { id: r.by || "?", d: adDate(r.created_at) })].join(CPY_SEP);
-}
-function cpyAdPropBtn(rows) {
-  return cpyBtn(() => {
-    const sel = rows.filter(r => ad.sel.has(r.id));
-    cpyChoose(rows.length, sel.length, () => rows.map(cpyAdPropLine), () => sel.map(cpyAdPropLine));
-  });
-}
-
-// --- Administration → Dictionnaire → Faux doublons : un cas ---
-function cpyAdcLines(r) {
-  const senses = arr(r.senses), cards = arr(r.cards), props = arr(r.proposals);
-  const num1 = new Map(senses.map((s, i) => [s.id, i + 1]));
-  const sn = id => num1.has(id) ? t("adc.senseN", { n: num1.get(id) }) : t("adc.senseOther");
-  const out = [t("cpy.adc.head", { w: r.word || "—", l: adcLangName(r.lang) })];
-  senses.forEach((s, i) => out.push(t("adc.senseN", { n: i + 1 }) + CPY_SEP + adWords(s.vals) + CPY_SEP + t("adc.cards", { n: num(Number(s.cards), 0) })));
-  cards.forEach(x => out.push(t("cpy.adc.card", { by: x.by || "?" }) + CPY_SEP + adcWordsLine(x.vals && Object.keys(x.vals).length ? x.vals : { [r.lang]: x.w }, r.lang)
-    + CPY_SEP + (x.to ? sn(x.to) : x.linked ? sn(x.linked) : t("adc.card.free"))));
-  props.forEach(p => {
-    const what = p.choice === "existing" ? t("adc.ch.existing", { s: sn(p.sense) }) : t(p.choice === "both" ? "adc.ch.both" : "adc.ch.mine") + " : " + adcWordsLine(p.vals, r.lang);
-    out.push(t("cpy.adc.prop", { by: p.by || "?" }) + CPY_SEP + what + (p.comment ? CPY_SEP + "« " + p.comment + " »" : ""));
-  });
-  return out;
-}
-function cpyAdcBtn(r) { return cpyBtn(() => cpyWrite(cpyAdcLines(r).join("\n")), "adc-copy"); }

@@ -101,6 +101,5 @@ Object.assign(I18N.en, {
   "lt.copy.fail": "The safety copy could not be made on this device. Nothing was changed. Continue anyway?",
   "lt.copy.go": "Continue without a copy",
 
-  "gf.k.lot": "Before a batch edit",
-  "al.k.batch": "Batch edit"
+  "gf.k.lot": "Before a batch edit"
 });
