@@ -56,6 +56,32 @@ server {
   if ($request_method = OPTIONS) { set $preflight 1; }
 
   location = / { return 200 "vocab api ok\n"; }
+  # Étape 98 : santé de l'API pour le dashboard nuagepean (écran Services) et le healthcheck de web.
+  # 200 (JSON de GoTrue : nom, version) seulement si PostgREST est prêt (/ready : connecté à la base) ET GoTrue répond
+  # (/health) ; sinon 503 « down ».
+  location = /health {
+    auth_request /_health_rest;
+    error_page 401 403 404 500 502 503 504 = @health_down;
+    proxy_intercept_errors on;
+    set $up_auth_h http://auth:9999;
+    rewrite ^ /health break;
+    proxy_pass $up_auth_h;
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 5s;
+    add_header Cache-Control "no-store" always;
+    add_header Access-Control-Allow-Origin "*" always;
+  }
+  location = /_health_rest {
+    internal;
+    set $up_rest_admin http://rest:3001;
+    rewrite ^ /ready break;
+    proxy_pass $up_rest_admin;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 5s;
+  }
+  location @health_down { add_header Cache-Control "no-store" always; add_header Access-Control-Allow-Origin "*" always; default_type text/plain; return 503 "down\n"; }
   # Modèles des e-mails de GoTrue (étape 95), lus par auth à l'intérieur de la pile (http://web:8000/mail/…).
   location /mail/ { root /usr/share/nginx; default_type text/html; }
 

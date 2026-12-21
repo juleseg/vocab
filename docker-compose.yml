@@ -57,6 +57,10 @@ services:
       GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
       GOTRUE_SITE_URL: ${SITE_URL}
       GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/**
+      # Étape 98 : connexion unique par le dashboard nuagepean (fournisseur OIDC personnalisé « custom:nuagepean »).
+      # Le fournisseur lui-même (client_id, secret, issuer) est enregistré dans la base de GoTrue par l'API admin :
+      # scripts/set-nuage-sso.sh. URL de retour à déclarer dans le dashboard : ${API_URL}/auth/v1/callback.
+      GOTRUE_CUSTOM_OAUTH_ENABLED: "true"
       GOTRUE_DISABLE_SIGNUP: "false"
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_JWT_AUD: authenticated
@@ -106,7 +110,15 @@ services:
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
       PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY}
+      # Étape 98 : serveur d'administration (jamais publié) : /live et /ready, pour le healthcheck et /health de web.
+      PGRST_ADMIN_SERVER_PORT: 3001
     command: ["postgrest"]
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   storage:
     container_name: vocab-storage
@@ -160,6 +172,13 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT}
       PUSH_CRON_SECRET: ${PUSH_CRON_SECRET}
       APP_URL: ${SITE_URL}/
+    # Étape 98 : l'image n'a ni curl ni wget : on vérifie que le port 9000 répond.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     command: ["start", "--user-worker-request-idle-timeout", "150000", "--event-worker", "/home/deno/functions/main/events", "--main-service", "/home/deno/functions/main"]
 
   # Site (copie de la branche main du dépôt, mise à jour toutes les 5 min par « site-sync ») + passerelle de l'API.
@@ -177,6 +196,13 @@ services:
     environment:
       SITE_HOST: ${SITE_HOST}
       API_HOST: ${API_HOST}
+    # Étape 98 : le site répond et /health de l'API (GoTrue + PostgREST) aussi.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/index.html && wget -q -O /dev/null --header \"Host: $$API_HOST\" http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
     volumes:
       - ${VOCAB_DIR}/deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${VOCAB_DIR}/site:/usr/share/nginx/site:ro

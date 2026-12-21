@@ -33,3 +33,23 @@ compte ; valables 15 min) par Gmail : compte nuagepean@gmail.com, mot de passe d
 `/vocab/secrets/.env` (SMTP_PASS), saisi avec `sh /vocab/deploy/scripts/set-smtp.sh` (jamais dans git).
 Modèles des e-mails : dossier `mail/` (FR, EN, KO dans le même message). SQL de la base : `sql/etape95.sql`
 (`docker exec -i vocab-db psql -U postgres -v ON_ERROR_STOP=1 < /vocab/deploy/sql/etape95.sql`, relançable).
+
+## Connexion unique nuagepean (étape 98)
+Le dashboard https://dashboard.nuagepean.fr est le fournisseur d'identité (OpenID Connect) ; GoTrue reste l'émetteur des
+jetons de Vocab (RLS, `auth.uid()`, `is_admin()`, `has_perm()`, hors ligne, push : inchangés). Le dashboard est déclaré
+dans GoTrue comme fournisseur OIDC personnalisé `custom:nuagepean` (dans la base de GoTrue, pas dans `.env`) :
+
+```sh
+sh /vocab/deploy/scripts/set-nuage-sso.sh            # client_id puis secret (caché) ; crée ou met à jour
+sh /vocab/deploy/scripts/set-nuage-sso.sh --status   # ce qui est enregistré (jamais le secret)
+```
+
+- URL de retour à déclarer dans le dashboard : `https://vocab-api.nuagepean.fr/auth/v1/callback` (`API_EXTERNAL_URL` + `/callback`).
+- Après la connexion, GoTrue renvoie vers le site (`https://vocab.nuagepean.fr/?code=…`, toujours permis : même hôte que `SITE_URL`).
+- Les claims `nuage_role` et `nuage_apps` sont copiés dans `user_metadata.custom_claims` (lus par le site).
+- Comptes existants : reliés par e-mail vérifié. Nouveaux venus : compte créé, identifiant tiré de l'e-mail (`sql/etape98.sql`).
+
+## Santé (étape 98)
+`https://vocab-api.nuagepean.fr/health` : 200 (JSON de GoTrue) si GoTrue et PostgREST (connecté à la base) répondent,
+sinon 503. Healthchecks Docker : db, auth, rest (`postgrest --ready`, serveur d'admin interne 3001), storage, functions
+(port 9000), web (site + /health).
