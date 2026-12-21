@@ -53,3 +53,12 @@ sh /vocab/deploy/scripts/set-nuage-sso.sh --status   # ce qui est enregistré (j
 `https://vocab-api.nuagepean.fr/health` : 200 (JSON de GoTrue) si GoTrue et PostgREST (connecté à la base) répondent,
 sinon 503. Healthchecks Docker : db, auth, rest (`postgrest --ready`, serveur d'admin interne 3001), storage, functions
 (port 9000), web (site + /health).
+
+## File d'attente Claude (tâche horaire du cloud)
+
+La tâche planifiée appelle `https://vocab-api.nuagepean.fr/rest/v1/rpc/claude_*` avec un jeton au rôle limité `claude_file` :
+seulement les fonctions de la file et `claude_dict_lookup` (dictionnaire en lecture), aucune table. `SERVICE_ROLE_KEY` reste ici.
+
+- Droits : `sql/file-claude.sql` (relançable ; son en-tête dit comment couper l'accès).
+- Clé : `sh /vocab/deploy/scripts/cle-file-claude.sh` dans vocab-outils, à coller dans les secrets réseau de l'environnement
+  Claude « Vocab TrueNAS » (hôte `vocab-api.nuagepean.fr`, en-tête `Authorization`).
