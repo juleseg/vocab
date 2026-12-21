@@ -112,6 +112,8 @@ services:
       PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY}
       # Étape 98 : serveur d'administration (jamais publié) : /live et /ready, pour le healthcheck et /health de web.
       PGRST_ADMIN_SERVER_PORT: 3001
+      # Adresse explicite (pas « !4 ») : obligatoire pour « postgrest --ready » ; 0.0.0.0 = joignable par web dans la pile.
+      PGRST_ADMIN_SERVER_HOST: 0.0.0.0
     command: ["postgrest"]
     healthcheck:
       test: ["CMD", "postgrest", "--ready"]
