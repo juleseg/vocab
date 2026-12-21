@@ -240,6 +240,18 @@ async function init() {
       // connexion ne s'affiche que s'il n'y a aucune session sur l'appareil, ou si le serveur l'a refusée (boot.refused).
       const CL = typeof ConnLocal !== "undefined" ? ConnLocal : null;
       if (CL) CL.keepLib();
+      // Étape 98 (js/nuage-sso.js) : retour de la connexion unique nuagepean (?code=…) : session échangée, compte ouvert.
+      if (typeof NuageSSO !== "undefined") {
+        const nu = await NuageSSO.takeReturn();
+        if (nu) {
+          try { if (await NuageSSO.enter(nu)) return; }
+          catch (e) {
+            if (Storage.getUser()) return;
+            auth.err = { key: { net: "auth.err.net" }[sbErrKind(e)] || "auth.err.server", vars: null };
+          }
+          if (auth.err) { showAuth("login"); return; }
+        }
+      }
       let session = null, boot = null;
       if (CL) { boot = await CL.boot(); session = boot && boot.session ? boot.session : null; }
       else { try { session = await Supa.session(); } catch (e) {} }

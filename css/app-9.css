@@ -503,3 +503,13 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 .al-qrbox { text-align: center; }
 .al-qrbox svg { width: 260px; max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 8px; }
 .al-qrid { font-size: 20px; font-weight: 700; margin: 10px 0 4px; word-break: break-all; }
+
+/* Étape 98 : connexion unique nuagepean (js/nuage-sso.js) */
+.nu-card { text-align: center; }
+.nu-btn { width: 100%; min-height: 52px; font-size: 18px; font-weight: 700; margin: 0; }
+.nu-btn:disabled { opacity: .7; }
+.nu-hint { margin-top: 8px; }
+.nu-or { text-align: center; margin: 4px 0 12px; opacity: .7; font-size: 14px; }
+.nu-banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-weight: 600;
+  background: var(--bg-soft, rgba(127,127,127,.12)); border-left: 4px solid var(--accent, #3b5bdb); }
+.nu-tkcard .btns a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }

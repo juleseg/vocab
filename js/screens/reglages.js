@@ -24,6 +24,7 @@ function renderSettings() {
   Images.renderQuota();      // Réglages → Données : « Images : X Mo sur 50 Mo » (étape 49)
   Ideas.renderCard();        // Réglages → « 💡 Proposer une idée » / « Mes idées » (étape 52, mode Supabase)
   Messages.renderTeamCard(); // Réglages → « ✉️ Écrire à l'équipe » (étape 53, mode Supabase)
+  if (typeof NuageSSO !== "undefined") NuageSSO.renderTicketCard();   // Réglages → « 🛠️ Signaler un bug » (étape 98, dashboard nuagepean)
   if (typeof renderStockCard === "function") renderStockCard();   // Réglages → Données et stockage → Stockage hors ligne (étape 79, js/screens/stockage.js)
   if (typeof Ecr !== "undefined") Ecr.settings();   // étape 67 : sections repliées, plein écran, recherche, raccourcis (js/ecrans.js)
 }

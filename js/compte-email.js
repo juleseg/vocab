@@ -120,6 +120,7 @@ const MailAuth = (() => {
 
   function viewLogin(root) {
     const f = auth.form;
+    if (typeof NuageSSO !== "undefined") NuageSSO.renderLogin(root);   // étape 98 : « Se connecter avec nuagepean »
     const box = card(root, "auth.loginTitle");
     if (typeof ConnLocal !== "undefined") { const h = ConnLocal.hint(); if (h) box.insertBefore(h, box.children[1] || null); }
     const who = mailInput(f.id, v => { f.id = v; });
@@ -308,6 +309,7 @@ const MailAuth = (() => {
   function viewUpgrade(root) {
     const f = auth.form;
     const box = card(root, "mail.upTitle");
+    if (typeof NuageSSO !== "undefined") box.insertBefore(NuageSSO.upgradeBanner(), box.children[1] || null);   // étape 98
     box.appendChild(el("p", null, t("mail.upText", { id: st.upId || "" })));
     box.appendChild(formField(t("mail.mail"), mailInput(mail, v => { mail = v; }), false, t("mail.mailHint")));
     box.appendChild(formField(t("mail.pwd"), pwdInput(f.pin, v => { f.pin = v; }), false, t("mail.pwdHint", { n: MAIL_PWD_MIN })));

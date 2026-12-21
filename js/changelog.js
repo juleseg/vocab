@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "98", date: "2026-12-21",
+    points: {
+      ko: ["새 버튼 « nuagepean으로 로그인 »: 모든 nuagepean 앱을 비밀번호 하나로 사용해요. 이메일·비밀번호 로그인도 그대로 돼요.", "설정 → 버그 신고 / 기술 개선 제안: nuagepean 대시보드에서 티켓을 열어요."],
+      fr: ["Nouveau bouton « Se connecter avec nuagepean » : un seul mot de passe pour toutes les applis nuagepean. La connexion par e-mail et mot de passe marche toujours.", "Réglages → Signaler un bug / proposer une amélioration technique : ouvre un ticket sur le dashboard nuagepean."],
+      en: ["New « Sign in with nuagepean » button: one password for all nuagepean apps. Signing in with e-mail and password still works.", "Settings → Report a bug / suggest a technical improvement: opens a ticket on the nuagepean dashboard."]
+    }
+  },
+  {
     version: "97", date: "2026-12-20",
     points: {
       ko: ["친구 추가 링크와 QR 코드: 링크를 연 사람은 요청 없이 바로 친구가 돼요. 인터넷이 없어도 되고, 다음에 연결될 때 추가돼요."],
