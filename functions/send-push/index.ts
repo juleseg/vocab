@@ -1,5 +1,9 @@
 // =====================================================================
-// Supabase Edge Function « send-push » — appli de vocabulaire, version 44
+// Supabase Edge Function « send-push » — appli de vocabulaire, version 45
+// (Version 45, étape 100 : l'administration a quitté l'appli pour le dashboard nuagepean. Les alertes à l'admin (erreurs,
+//  sauvegarde, message reçu) ouvrent https://dashboard.nuagepean.fr/vocab-admin.html#erreurs / #sauvegardes /
+//  #messages/<uuid du compte> (ADMIN_URL). Les alertes aux modérateurs (mod_alerts_svc) ne sont plus envoyées : plus
+//  d'écran à ouvrir dans l'appli. Les fonctions SQL mod_* restent en base.)
 // Envoi des notifications push (Web Push standard, clés VAPID), sans bibliothèque externe pour le chiffrement.
 // (Version 44, étape 66 : modérateurs. Un modo avec la case « notif.send » peut envoyer et se tester (actions send et
 //  test) ; avec « notif.see » ou « notif.send », il peut lancer l'action deferred. Les cases sont relues en base à
@@ -13,8 +17,7 @@
 //                                                                          → admin, modo « notif.see » ou « notif.send »
 //                                                                            (jeton), ou secret partagé
 //   { action: "tick" }                    passage du planificateur (étape 34) : reportées, envois programmés,
-//                                         règles automatiques, (étape 41) alerte d'erreur à l'admin et (étape 66)
-//                                         alertes aux modérateurs
+//                                         règles automatiques, (étape 41) alerte d'erreur à l'admin
 //                                                                          → secret partagé (pg_cron) ou admin
 //   { action: "admin_alert", alert }      message technique à l'admin :
 //                                         (étape 50, fonction « backup ») alert = { kind: "backup", ok: true, mb, accounts, cards }
@@ -46,26 +49,20 @@
 // Alerte d'erreur (étape 41, dans l'action tick) : la fonction SQL client_errors_svc_alerts (script
 // supabase-etape41.sql) donne les erreurs de l'appli à signaler (nouvelle erreur, ou plus de 10 occurrences en 1 h ;
 // une alerte par erreur et par heure au maximum). Une seule notification par passage, envoyée à chaque appareil
-// abonné des comptes admin, dans la langue de l'admin ; elle ouvre Administration → Erreurs. C'est un message
+// abonné des comptes admin, dans la langue de l'admin ; elle ouvre le dashboard → Erreurs (étape 100). C'est un message
 // technique pour l'admin : ni catégorie, ni heures calmes, ni limite du jour, et pas de ligne dans l'historique des
 // notifications. Script de l'étape 41 absent : rien n'est fait, sans erreur.
 //
 // Alerte de sauvegarde (étape 50, action admin_alert) : même chemin que l'alerte d'erreur (aide commune
 // sendToAdmins) : « Sauvegarde faite : X Mo, N comptes, M cartes » ou « Sauvegarde échouée : raison » ; elle ouvre
-// Administration → Sauvegardes. Appelée par la fonction « backup » avec le secret partagé.
+// le dashboard → Sauvegardes (étape 100). Appelée par la fonction « backup » avec le secret partagé.
 //
 // Alerte « message reçu » (étape 53, action admin_alert, kind "message") : même chemin ; « 💬 Vocab : message de
-// <identifiant> » + début du texte (140 caractères) et nombre de messages non lus ; elle ouvre Administration → Messages.
+// <identifiant> » + début du texte (140 caractères) et nombre de messages non lus ; elle ouvre le dashboard → Messages (conversation du compte, étape 100).
 // Appelée par la base (déclencheur msg_alert sur admin_messages, fonction msg_alert_call : pg_net + secret lu dans
 // Vault) à chaque message écrit par un compte à l'équipe.
 //
-// Alertes aux modérateurs (étape 66, dans l'action tick) : la fonction SQL mod_alerts_svc (script supabase-etape66.sql)
-// donne, pour chaque modo non bloqué, ce qui est arrivé dans SES catégories depuis sa dernière alerte (faux doublons,
-// propositions au dictionnaire, idées, messages à l'équipe, erreurs, demandes à Claude en erreur), sauf les sortes qu'il
-// a coupées dans ses réglages ; au plus une alerte par sorte toutes les 6 heures. Une seule notification par modo, dans
-// sa langue ; elle ouvre Administration (déjà filtrée selon ses cases). Heures calmes du modo respectées : rien n'est
-// envoyé pendant ce temps, l'alerte part au premier passage après. Ni catégorie, ni limite du jour, pas de ligne dans
-// l'historique. Envoyée (ou compte sans appareil abonné) : notée par mod_alerts_svc_mark. Script absent : rien.
+// Alertes aux modérateurs (étape 66) : coupées à l'étape 100 (version 45), mod_alerts_svc n'est plus appelée.
 //
 // Contrôle d'accès :
 //   - en-tête Authorization: Bearer <jeton de session> d'un compte non bloqué présent dans la table admins, ou (étape 66)
@@ -75,7 +72,8 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets) :
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (ex. mailto:vous@exemple.fr), PUSH_CRON_SECRET,
-//   APP_URL (facultatif, par défaut https://juleseg.github.io/vocab/).
+//   APP_URL (facultatif, par défaut https://juleseg.github.io/vocab/),
+//   ADMIN_URL (facultatif, par défaut https://dashboard.nuagepean.fr/vocab-admin.html : administration, étape 100).
 //   SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 //
 // Déploiement : supabase functions deploy send-push --no-verify-jwt
@@ -85,7 +83,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // === CONFIG ===
-const VERSION = "44";
+const VERSION = "45";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const VAPID_PUBLIC = (Deno.env.get("VAPID_PUBLIC_KEY") ?? "").trim();
@@ -93,6 +91,7 @@ const VAPID_PRIVATE = (Deno.env.get("VAPID_PRIVATE_KEY") ?? "").trim();
 const VAPID_SUBJECT = (Deno.env.get("VAPID_SUBJECT") ?? "").trim();
 const PUSH_SECRET = (Deno.env.get("PUSH_CRON_SECRET") ?? "").trim();
 const APP_URL = (Deno.env.get("APP_URL") ?? "https://juleseg.github.io/vocab/").trim();
+const ADMIN_URL = (Deno.env.get("ADMIN_URL") ?? "https://dashboard.nuagepean.fr/vocab-admin.html").trim();   // étape 100
 
 const CATEGORIES = ["reminders", "streak", "friends", "announcements"];
 const SCREENS: Record<string, string> = {
@@ -595,7 +594,6 @@ type TickOut = {
   deferred: { sent: number; failed: number; skipped: number } | null;
   scheduled: Record<string, unknown>[]; rules: Record<string, unknown>[]; errors: string[];
   error_alerts?: Record<string, unknown> | null;            // étape 41
-  mod_alerts?: Record<string, unknown> | null;              // étape 66
 };
 function short(s: Summary) {
   return { campaign_id: s.campaign_id, targeted: s.targeted, sent: s.sent, failed: s.failed, skipped: s.skipped,
@@ -711,8 +709,8 @@ async function sendTech(toSend: { id: string; sub: Sub; message: Record<string, 
   }
   return results;
 }
-// texts(lang) → titre et texte ; hash = écran de l'appli à ouvrir (ex. #admin-erreurs).
-async function sendToAdmins(texts: (lang: string) => { title: string; body: string }, hash: string): Promise<AdminSend> {
+// texts(lang) → titre et texte ; section = écran du dashboard à ouvrir (ex. erreurs → ADMIN_URL#erreurs, étape 100).
+async function sendToAdmins(texts: (lang: string) => { title: string; body: string }, section: string): Promise<AdminSend> {
   const res: AdminSend = { sent: 0, failed: 0, expired: 0, no_subscription: 0 };
   const { data: adm, error: aErr } = await sb.from("admins").select("user_id");
   if (aErr) throw aErr;
@@ -727,7 +725,7 @@ async function sendToAdmins(texts: (lang: string) => { title: string; body: stri
     const tx = texts(lang);
     for (const s of u.subs) {
       const id = crypto.randomUUID();
-      toSend.push({ id, sub: s, message: messageFor(id, tx.title, tx.body, `${APP_URL}${hash}`, null, lang) });
+      toSend.push({ id, sub: s, message: messageFor(id, tx.title, tx.body, `${ADMIN_URL}#${section}`, null, lang) });
     }
   }
   await sendTech(toSend, res);
@@ -736,7 +734,7 @@ async function sendToAdmins(texts: (lang: string) => { title: string; body: stri
 
 // --- Alertes d'erreurs (étape 41) ---
 // Erreurs de l'appli à signaler (client_errors_svc_alerts les note comme signalées : une alerte par erreur et par
-// heure au maximum). Une seule notification par passage. Toucher la notification ouvre Administration → Erreurs.
+// heure au maximum). Une seule notification par passage. Toucher la notification ouvre le dashboard → Erreurs.
 const ERR_TEXTS: Record<string, { one: string; burst: string; many: string; body: string }> = {
   fr: { one: "⚠️ Vocab : nouvelle erreur", burst: "⚠️ Vocab : erreur répétée ({h} en 1 h)", many: "⚠️ Vocab : {n} erreurs à voir",
         body: "{msg} (v{v})" },
@@ -759,74 +757,14 @@ async function runErrorAlerts(out: TickOut) {
       : first.reason === "burst" ? fill(tx.burst, { h: Number(first.last_hour ?? 0) }) : tx.one;
     const body = fill(tx.body, { msg, v: String(first.version ?? "?") }) + (alerts.length > 1 ? " …" : "");
     return { title, body };
-  }, "#admin-erreurs");
+  }, "erreurs");
   out.error_alerts = { alerts: alerts.length, ...sent };
-}
-
-// --- Alertes aux modérateurs (étape 66) ---
-// mod_alerts_svc → [{ user_id, kinds: { sorte: nombre } }] (déjà filtré : cases du modo, sortes coupées, 6 heures).
-// Une notification par modo, dans sa langue, qui ouvre Administration. Heures calmes du modo : rien, l'alerte partira
-// au premier passage après (elle n'est pas notée). Envoyée, ou compte sans appareil abonné : notée (mod_alerts_svc_mark).
-const MOD_TEXTS: Record<string, { title: string; kinds: Record<string, string>; item: string }> = {
-  fr: { title: "🛡️ Vocab : à voir en modération", item: "{n} {k}", kinds: {
-    dict_conflicts: "faux doublons", dict_props: "propositions au dictionnaire", ideas: "idées", messages: "messages",
-    errors: "erreurs", claude: "demandes à Claude en erreur" } },
-  en: { title: "🛡️ Vocab: moderation to check", item: "{n} {k}", kinds: {
-    dict_conflicts: "possible duplicates", dict_props: "dictionary proposals", ideas: "ideas", messages: "messages",
-    errors: "errors", claude: "failed Claude requests" } },
-  ko: { title: "🛡️ Vocab: 확인할 관리 항목", item: "{k} {n}개", kinds: {
-    dict_conflicts: "중복 의심", dict_props: "사전 제안", ideas: "아이디어", messages: "메시지",
-    errors: "오류", claude: "실패한 Claude 요청" } },
-};
-export function modAlertText(lang: string, kinds: Record<string, number>): { title: string; body: string } {
-  const tx = MOD_TEXTS[lang] ?? MOD_TEXTS.fr;
-  const parts = Object.entries(kinds).filter(([k, n]) => tx.kinds[k] && Number(n) > 0)
-    .map(([k, n]) => fill(tx.item, { n: Number(n), k: tx.kinds[k] }));
-  return { title: tx.title, body: parts.join(" · ") };
-}
-async function runModAlerts(out: TickOut) {
-  const { data, error } = await sb.rpc("mod_alerts_svc");
-  if (error) { if (isMissing(error)) return; throw error; }   // script de l'étape 66 pas lancé : rien à faire
-  const items = arr<{ user_id: string; kinds: Record<string, number> }>(data).filter((x) => UUID_RE.test(String(x.user_id)));
-  if (!items.length) return;
-  const byUser = new Map(items.map((x) => [x.user_id, x.kinds ?? {}]));
-  const { data: tg, error: tgErr } = await sb.rpc("push_svc_auto_targets", { p_filter: { users: [...byUser.keys()] } });
-  if (tgErr) throw tgErr;
-  const res: AdminSend & { quiet: number } = { sent: 0, failed: 0, expired: 0, no_subscription: 0, quiet: 0 };
-  const now = new Date();
-  const mark: { user_id: string; kinds: string[] }[] = [];
-  const toSend: { id: string; sub: Sub; message: Record<string, unknown> }[] = [];
-  const owner = new Map<string, string>();                   // envoi → modo
-  for (const u of arr<Target>(tg)) {
-    const kinds = byUser.get(u.user_id);
-    if (!kinds) continue;
-    const ks = Object.keys(kinds);
-    if (!u.subs.length) { res.no_subscription++; mark.push({ user_id: u.user_id, kinds: ks }); continue; }
-    if (u.quiet?.on && quietUntil(now, u.tz, u.quiet.start, u.quiet.end)) { res.quiet++; continue; }
-    const lang = LANGS.includes(u.ui_lang) ? u.ui_lang : "fr";
-    const tx = modAlertText(lang, kinds);
-    if (!tx.body) continue;
-    for (const s of u.subs) {
-      const id = crypto.randomUUID();
-      owner.set(id, u.user_id);
-      toSend.push({ id, sub: s, message: messageFor(id, tx.title, tx.body, `${APP_URL}#admin`, null, lang) });
-    }
-  }
-  const results = await sendTech(toSend, res);
-  // Noté si au moins un appareil du modo l'a reçue (sinon : nouvel essai au passage suivant).
-  const okUsers = new Set(results.filter((r) => r.status === "sent").map((r) => owner.get(r.id)).filter(Boolean) as string[]);
-  for (const uid of okUsers) mark.push({ user_id: uid, kinds: Object.keys(byUser.get(uid) ?? {}) });
-  if (mark.length) {
-    const { error: mErr } = await sb.rpc("mod_alerts_svc_mark", { p_items: mark });
-    if (mErr) throw mErr;
-  }
-  out.mod_alerts = { mods: items.length, marked: mark.length, ...res };
 }
 
 // --- Alertes de sauvegarde (étape 50) et de message reçu (étape 53) ---
 // alert = { kind: "backup", ok: true, mb, accounts, cards } ou { kind: "backup", ok: false, reason }
 //      ou { kind: "message", from, text, unread }.
-// Toucher la notification ouvre Administration → Sauvegardes (ou Administration → Messages).
+// Toucher la notification ouvre le dashboard → Sauvegardes (ou → Messages, conversation du compte ; étape 100).
 const BK_TEXTS: Record<string, { ok: string; okBody: string; ko: string; koBody: string }> = {
   fr: { ok: "✅ Vocab : sauvegarde faite", okBody: "{mb} Mo · {accounts} comptes · {cards} cartes",
         ko: "⚠️ Vocab : sauvegarde échouée", koBody: "{reason}" },
@@ -847,10 +785,17 @@ async function adminAlert(alert: Record<string, unknown>): Promise<Record<string
       text: String(alert.text ?? "").replace(/\s+/g, " ").slice(0, 140),
       unread: Math.max(0, Math.floor(Number(alert.unread ?? 0)) || 0),
     };
+    // Étape 100 : la notification ouvre la conversation de ce compte dans le dashboard (#messages/<uuid>) ;
+    // l'alerte ne donne que l'identifiant : uuid relu dans profiles (introuvable : liste des messages).
+    let who = "";
+    try {
+      const { data: pr } = await sb.from("profiles").select("user_id").eq("identifiant", v.from).maybeSingle();
+      if (pr && UUID_RE.test(String(pr.user_id))) who = "/" + pr.user_id;
+    } catch { /* liste des messages */ }
     const sent = await sendToAdmins((lang) => {
       const tx = MSG_TEXTS[lang];
       return { title: fill(tx.title, v), body: fill(tx.body, v) + (v.unread > 1 ? fill(tx.more, v) : "") };
-    }, "#admin-messages");
+    }, "messages" + who);
     return { ok: true, ...sent };
   }
   if (alert.kind !== "backup") return { error: "unknown_alert" };
@@ -862,7 +807,7 @@ async function adminAlert(alert: Record<string, unknown>): Promise<Record<string
   const sent = await sendToAdmins((lang) => {
     const tx = BK_TEXTS[lang];
     return ok ? { title: tx.ok, body: fill(tx.okBody, v) } : { title: tx.ko, body: fill(tx.koBody, v) };
-  }, "#admin-sauvegardes");
+  }, "sauvegardes");
   return { ok: true, ...sent };
 }
 
@@ -872,7 +817,6 @@ async function tick(deferred: { sent: number; failed: number; skipped: number } 
   try { await runSchedules(out); } catch (e) { out.errors.push("schedules: " + errText(e)); }
   try { await runRules(out); } catch (e) { out.errors.push("rules: " + errText(e)); }
   try { await runErrorAlerts(out); } catch (e) { out.errors.push("error_alerts: " + errText(e)); }   // étape 41
-  try { await runModAlerts(out); } catch (e) { out.errors.push("mod_alerts: " + errText(e)); }       // étape 66
   out.ms = Date.now() - t0;
   try { await sb.rpc("push_svc_tick_done", { p_summary: out }); } catch { /* script de l'étape 34 absent */ }
   if (out.errors.length) console.error("send-push tick", out.errors.join(" | "));
