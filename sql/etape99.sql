@@ -17,7 +17,8 @@
 --   6 admin_template_send  7 admin_account_content  8 admin_account_list
 --   9 admin_push_templates / _template_save / _template_delete / admin_push_segments / _segment_save / _segment_delete
 --   10 admin_dict_image_plan   11 admin_msg_target / admin_msg_send : {all: true} (déjà accepté, vérifié)
---   12 backup_svc_assemble (fonction backup, action extract)   14 cleanup_daily_svc + cron vocab-cleanup-daily
+--   11 bis dash_tz plus rapide   12 backup_svc_assemble (fonction backup, action extract)
+--   14 cleanup_daily_svc + cron vocab-cleanup-daily
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -985,6 +986,21 @@ end $$;
 -- 11. Messages à « tous » : p_filter = {all: true} (même chose que {} : comptes non bloqués, admins exclus par
 --     msg_targets). Rien à changer : push_users ignore la clé all. Vérifié par le test ci-dessous.
 -- ---------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------
+-- 11 bis. dash_tz (REMPLACÉE) : même résultat, sans lire pg_timezone_names (lent : sur le NAS, push_users appelait
+--     dash_tz plusieurs fois par compte → admin_msg_target / admin_push_target dépassaient les 8 s de PostgREST).
+--     Fuseau valide (Europe/Paris, Asia/Seoul, UTC…) : rendu tel quel ; vide, inconnu ou bizarre : 'UTC'.
+-- ---------------------------------------------------------------------
+create or replace function public.dash_tz(p_tz text) returns text
+language plpgsql stable set search_path = '' as $$
+begin
+  if coalesce(p_tz, '') = '' or length(p_tz) > 64 or p_tz !~ '^[A-Za-z][A-Za-z0-9_+/-]*$' then return 'UTC'; end if;
+  perform now() at time zone p_tz;
+  return p_tz;
+exception when others then
+  return 'UTC';
+end $$;
 
 -- ---------------------------------------------------------------------
 -- 12. Fonction backup, action extract : données d'un compte au format de admin_account_export (service seulement)
