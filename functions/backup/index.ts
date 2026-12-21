@@ -1,5 +1,5 @@
 // =====================================================================
-// Supabase Edge Function « backup » — appli de vocabulaire, version 84
+// Supabase Edge Function « backup » — appli de vocabulaire, version 99
 // Sauvegarde de la base : un seul fichier JSON compressé (gzip) daté, dans le bucket privé « backups ».
 // (Version 52 : tables ideas et idea_rewards ajoutées à TABLES, étape 52.
 //  Version 53 : tables cheer_messages, cheers, admin_threads et admin_messages ajoutées, friend_feed jamais lue, étape 53.
@@ -10,13 +10,19 @@
 //  de Claude sur les faux doublons) ajoutées ; mod_alert_state jamais lue (dérivée) ; « Sauvegarder maintenant » permis
 //  aussi à un modérateur qui a la case « backups.act » (fonction SQL mod_perms_svc, étape 66).
 //  Version 84 : table card_reports (signalements de cartes, étape 84) ajoutée ; rien d'autre ne change. À déployer
-//  APRÈS claude/supabase-etape84.sql : sans la table, la sauvegarde échoue.)
+//  APRÈS claude/supabase-etape84.sql : sans la table, la sauvegarde échoue.
+//  Version 99 : action « extract » pour le dashboard nuagepean (lire un compte dans une sauvegarde, sans le navigateur) ;
+//  à déployer APRÈS sql/etape99.sql (fonction backup_svc_assemble).)
 //
 // Appels :
 //   POST { action: "run", kind: "scheduled" }   passage du planificateur (pg_cron, dimanche 18:00 UTC)
 //                                               → secret partagé (en-tête x-push-secret = PUSH_CRON_SECRET)
 //   POST { action: "run" }                      bouton « Sauvegarder maintenant » → admin (jeton) ou modérateur avec la case
 //                                               « backups.act » (étape 66) ; type « manual », 1 fois par heure au plus
+//   POST { action: "extract", file }            (étape 99, jeton admin ou modo « backups.act ») comptes présents dans la
+//                                               sauvegarde → { accounts: [{ user_id, identifiant, pieces }] }
+//   POST { action: "extract", file, user_id }   → données de ce compte au format de admin_account_export (réimportable
+//                                               par admin_account_import) ; 404 { error: "bk_no_account" } si absent
 //   GET                                         { ok, function, version } (l'appli vérifie que la fonction est déployée)
 //
 // Réponses : 200 { ok: true, backup: { id, file_name, size_bytes, raw_bytes, accounts, cards, tables, rows, ms } }
@@ -73,7 +79,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // === CONFIG ===
-const VERSION = "84";
+const VERSION = "99";
 const BUCKET = "backups";
 const KEEP = 8;                                  // sauvegardes réussies gardées
 const LOG_DAYS = 90;                             // journaux : 90 jours
@@ -436,6 +442,40 @@ async function run(kind: "scheduled" | "manual", userId: string | null): Promise
   }
 }
 
+// === EXTRAIRE UN COMPTE (étape 99, dashboard) ===
+// Le fichier .json.gz est lu dans le bucket « backups », décompressé, puis : liste des comptes (profiles), ou les lignes
+// user_data du compte assemblées par la fonction SQL backup_svc_assemble (même format que admin_account_export).
+const FILE_RE = /^vocab-\d{4}-\d{2}-\d{2}-\d{4}\.json\.gz$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function extract(userId: string, file: string, target: string | null): Promise<Response> {
+  if (!FILE_RE.test(file)) return json({ error: "bk_bad_file" }, 400);
+  if (target !== null && !UUID_RE.test(target)) return json({ error: "bk_bad_user" }, 400);
+  const { data: blob, error: dErr } = await sb().storage.from(BUCKET).download(file);
+  if (dErr || !blob) return json({ error: "bk_not_found" }, 404);
+  const text = await new Response((blob as Blob).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  // deno-lint-ignore no-explicit-any
+  const dump = JSON.parse(text) as any;
+  const tables = (dump && dump.tables) || {};
+  const profiles: Record<string, unknown>[] = Array.isArray(tables.profiles) ? tables.profiles : [];
+  const rows: Record<string, unknown>[] = Array.isArray(tables.user_data) ? tables.user_data : [];
+  if (target === null) {
+    const n = new Map<string, number>();
+    for (const r of rows) n.set(String(r.user_id), (n.get(String(r.user_id)) ?? 0) + 1);
+    const accounts = profiles.map(p => ({ user_id: String(p.user_id), identifiant: String(p.identifiant ?? "?"), pieces: n.get(String(p.user_id)) ?? 0 }))
+      .sort((a, b) => a.identifiant.localeCompare(b.identifiant));
+    return json({ accounts });
+  }
+  const prof = profiles.find(p => String(p.user_id) === target);
+  const mine = rows.filter(r => String(r.user_id) === target).map(r => ({ key: r.key, data: r.data }));
+  if (!prof || !mine.length) return json({ error: "bk_no_account" }, 404);
+  const { data, error } = await sb().rpc("backup_svc_assemble", { p_rows: mine });
+  if (error) return json({ error: "server", message: errText(error) }, 500);
+  if (!data) return json({ error: "bk_no_account" }, 404);
+  await sb().from("activity_log").insert({ user_id: userId, kind: "admin_backup",
+    data: { action: "extract", target: String(prof.identifiant ?? "?"), file, via: "dashboard" } });
+  return json(data);
+}
+
 // === POINT D'ENTRÉE ===
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -446,7 +486,12 @@ export async function handle(req: Request): Promise<Response> {
     try { input = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
     const caller = await getCaller(req);
     if (!caller) return json({ error: "forbidden" }, 403);
-    if (String(input.action ?? "run") !== "run") return json({ error: "unknown_action" }, 400);
+    const action = String(input.action ?? "run");
+    if (action === "extract") {
+      if (caller.kind !== "admin") return json({ error: "forbidden" }, 403);
+      return await extract(caller.userId, String(input.file ?? ""), input.user_id ? String(input.user_id) : null);
+    }
+    if (action !== "run") return json({ error: "unknown_action" }, 400);
     // Planificateur (secret) : sauvegarde « scheduled » ; admin ou modo (jeton) : toujours « manual » (limite d'1 par heure).
     if (caller.kind === "secret") return await run("scheduled", null);
     return await run("manual", caller.userId);
