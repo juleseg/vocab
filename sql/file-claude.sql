@@ -6,7 +6,8 @@
 -- claude_report_batch/answer) et la recherche du dictionnaire (claude_dict_lookup, lecture seule). Aucun droit sur les
 -- tables. La clé SERVICE_ROLE_KEY ne sort donc jamais du serveur (règle du contrat dashboard).
 -- Le jeton est fabriqué par scripts/cle-file-claude.sh.
--- Relançable. Ne change ni ne remplace aucune fonction, table ou règle existante : 1 rôle et 1 fonction NOUVEAUX.
+-- Relançable. Ne remplace aucune fonction, table ou règle existante : 1 rôle et 1 fonction NOUVEAUX, et les fonctions de
+-- la file refermées aux visiteurs et aux comptes.
 --
 -- COUPER L'ACCÈS (le jeton ne vaut plus rien tout de suite) :  revoke claude_file from authenticator;
 -- TOUT RETIRER :
@@ -51,6 +52,18 @@ grant execute on function
   public.claude_report_answer(uuid, jsonb),
   public.app_version_gate()              -- contrôle de version de PostgREST, exécuté avec le rôle de l'appelant
   to claude_file;
+
+-- Les fonctions de la file ne sont pas pour les comptes ni pour les visiteurs (étapes 18, 66, 85). Le déménagement vers le
+-- NAS avait perdu ces refus (droits par défaut de Supabase redonnés à anon et authenticated) : on les remet.
+revoke all on function
+  public.claude_last_run_mark(),
+  public.claude_queue_take(integer),
+  public.claude_queue_batch(uuid, integer),
+  public.claude_queue_add_result(uuid, integer, jsonb),
+  public.claude_queue_finish(uuid, text, text),
+  public.claude_report_batch(uuid),
+  public.claude_report_answer(uuid, jsonb)
+  from public, anon, authenticated;
 
 commit;
 notify pgrst, 'reload config';
