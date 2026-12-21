@@ -121,6 +121,8 @@ const Queue = (() => {
       else if (r && !r.error) v23 = true;
       if (!r) r = await get(false);
       items = arr(ok(r)); loaded = true; status = "ok"; lastError = "";
+      // Étape 102 : état des limites Claude (demandes en attente de crédits), sans bloquer la liste en cas d'échec.
+      if (typeof QuotaClaude !== "undefined" && items.some(x => x.status === "pending")) await QuotaClaude.load(client());
       return true;
     } catch (e) { noteError(e); return false; }
   }
@@ -592,6 +594,7 @@ function renderRequests() {
     head.append(left, el("span", "q-st " + r.status, queueStatusText(r)));
     box.appendChild(head);
     if (r.status === "error" && r.error) box.appendChild(el("div", "q-err", r.error));
+    if (r.status === "pending" && typeof QuotaClaude !== "undefined") { const qn = QuotaClaude.node(r.id); if (qn) box.appendChild(qn); }   // étape 102
     const acts = el("div", "q-acts");
     const link = (label, fn, danger) => { const b = el("button", "link-btn" + (danger ? " danger" : ""), label); b.addEventListener("click", fn); acts.appendChild(b); };
     // En attente : annuler (la demande est supprimée). En cours : rien. Terminée : masquer (gardée pour l'admin).

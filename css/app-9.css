@@ -443,3 +443,7 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 .nu-banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-weight: 600;
   background: var(--bg-soft, rgba(127,127,127,.12)); border-left: 4px solid var(--accent, #3b5bdb); }
 .nu-tkcard .btns a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+/* === LIMITES CLAUDE PAR PERSONNE (ÉTAPE 102) : demande en attente de crédits === */
+.qc-held { margin-top: 6px; font-size: 14px; opacity: .85; }
+.qc-manage { font-weight: 600; white-space: nowrap; }
