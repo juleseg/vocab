@@ -60,3 +60,12 @@ sont notés dans `journal_queue` (`sql/etape101.sql`), puis envoyés toutes les 
 fonction `journal`. Clé d'API de Vocab : `DASHBOARD_API_KEY` dans `/vocab/secrets/.env` (jamais dans git). Dashboard en
 panne : la file attend 3 jours au plus, l'appli n'est jamais bloquée. Après un changement de clé :
 `docker compose --env-file /vocab/secrets/.env up -d functions`.
+
+## File d'attente Claude (tâche horaire du cloud)
+
+La tâche planifiée appelle `https://vocab-api.nuagepean.fr/rest/v1/rpc/claude_*` avec un jeton au rôle limité `claude_file` :
+seulement les fonctions de la file et `claude_dict_lookup` (dictionnaire en lecture), aucune table. `SERVICE_ROLE_KEY` reste ici.
+
+- Droits : `sql/file-claude.sql` (relançable ; son en-tête dit comment couper l'accès).
+- Clé : `sh /vocab/deploy/scripts/cle-file-claude.sh` dans vocab-outils, à coller dans les secrets réseau de l'environnement
+  Claude « Vocab TrueNAS » (hôte `vocab-api.nuagepean.fr`, en-tête `Authorization`).
