@@ -874,6 +874,10 @@ Deno.serve(async (req) => {
   } catch (e) {
     const msg = errText(e);
     console.error("send-push", msg);
+    try {                                                     // étape 101 : journal du dashboard (1 par heure au plus)
+      await sb.rpc("journal_svc_add", { p_level: "error", p_action: "erreur_fonction", p_message: "send-push : " + msg.slice(0, 300),
+        p_details: { fonction: "send-push" }, p_once: "fonction:send-push" });
+    } catch { /* jamais bloquant */ }
     return json({ error: "server", message: msg }, 500);
   }
 });
