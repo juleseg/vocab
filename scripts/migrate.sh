@@ -111,6 +111,8 @@ select cron.schedule('vocab-backup-weekly', '0 18 * * 0', 'select public.backup_
 select cron.schedule('vocab-cron-menage', '0 3 * * *', $$delete from cron.job_run_details where end_time < now() - interval '14 days'$$);
 notify pgrst, 'reload schema';
 SQL
+  echo "Droits de l'API (pg_dump ne garde pas les droits retirés à anon et authenticated)…"
+  dst -v ON_ERROR_STOP=1 -x -f "$(dirname "$0")/../sql/droits-api.sql"
   echo "Restauration terminée."
   ;;
 
