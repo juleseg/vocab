@@ -1,5 +1,13 @@
 [
  {
+  "version": 102,
+  "notes": {
+   "ko": "Claude에게 보내는 요청에 하루·주·월 한도가 생겼어요. 한도에 도달하면 요청이 기다렸다가 자동으로 보내지고, 언제 보내지는지 « Claude에게 요청 » 화면에 표시돼요.",
+   "fr": "Les demandes à Claude ont maintenant une limite par jour, semaine et mois. Limite atteinte : la demande attend et part toute seule, et l'écran des demandes dit quand.",
+   "en": "Requests to Claude now have a daily, weekly and monthly limit. When it is reached, the request waits and goes out on its own, and the requests screen says when."
+  }
+ },
+ {
   "version": 100,
   "notes": {
    "ko": "앱이 더 가벼워져서 더 빨리 열려요.",
