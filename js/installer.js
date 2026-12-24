@@ -1,20 +1,21 @@
 "use strict";
 
-// === INSTALLATION OBLIGATOIRE (ÉTAPE 94) ===
-// Demande de Jules (19/12/2026) : Vocab ne s'utilise plus dans un onglet du navigateur, seulement installée comme appli
-// (icône / raccourci sur l'écran d'accueil ou le bureau). Réglage que l'admin peut couper.
-// - Appli ouverte dans un onglet (pas en mode standalone / fullscreen / minimal-ui) sur le vrai site (https, hors
+// === INSTALLATION OBLIGATOIRE (ÉTAPE 94, TÉLÉPHONE ET TABLETTE SEULEMENT DEPUIS L'ÉTAPE 103) ===
+// Règle de Jules pour toutes ses applis (D-vocab-7, 22/12/2026) : sur ordinateur, le site s'ouvre normalement ; sur
+// téléphone et tablette, seulement l'appli installée (icône sur l'écran d'accueil). Réglage que l'admin peut couper.
+// - Ordinateur (mobile() faux) : jamais d'écran d'installation, quel que soit le réglage.
+// - Retour de la connexion nuagepean (NuageSSO.returning, js/nuage-sso.js) : pas d'écran sur cette page, la connexion se termine.
+// - Téléphone ou tablette, appli ouverte dans un onglet (pas en mode standalone / fullscreen / minimal-ui) sur le vrai site (https, hors
 //   juleseg.github.io qui a sa propre page de déménagement, js/demenagement.js) : écran plein « Installe Vocab »
 //   (#instGate) par-dessus tout. Le reste de la page est rendu inerte (inert + aria-hidden), l'appli ne sert plus.
 // - Bouton « Installer l'appli » quand le navigateur le propose (événement beforeinstallprompt, gardé dès pwa.js dans
 //   window.vocabBip) : la demande part dans le geste ; acceptée → « C'est installé ! Ouvre Vocab depuis son icône ».
-//   Sinon : les étapes pour CET appareil (Android Chrome / Samsung / Firefox, iPhone-iPad Safari ou Chrome, ordinateur
-//   Chrome / Edge / Safari Mac ; Firefox ordinateur et navigateurs d'autres applis : « ouvre dans Chrome »), avec
-//   « Autres appareils » pour toutes les voir. Android Chrome : appli déjà installée (getInstalledRelatedApps) →
-//   « Vocab est déjà installé : ouvre-le depuis son icône ».
+//   Sinon : les étapes pour CET appareil (Android Chrome / Samsung / Firefox, iPhone-iPad Safari ou Chrome ;
+//   navigateurs d'autres applis : « ouvre dans Chrome »), avec « Autres appareils » pour toutes les voir.
+//   Android Chrome : appli déjà installée (getInstalledRelatedApps) → « Vocab est déjà installé : ouvre-le depuis son icône ».
 // - Réglage serveur install_required (claude/supabase-etape94.sql) : install_required_get() lisible avant la connexion
-//   ({ on: true | false }, true sans ligne) ; admin_install_required_set(p_on) (carte « Installation obligatoire »,
-//   Administration → Notifications → Versions, js/screens/admin-installer.js). Dernière valeur gardée sur l'appareil
+//   ({ on: true | false }, true sans ligne) ; admin_install_required_set(p_on) (dashboard nuagepean, administration de
+//   vocab → Notifications → Versions). Dernière valeur gardée sur l'appareil
 //   (INST_LS) : à l'ouverture, l'écran suit cette valeur tout de suite, puis la valeur du serveur (relue au retour au
 //   premier plan). Script SQL absent (404) ou serveur injoignable : dernière valeur connue, sinon ACTIVÉ.
 // - Jamais en local (http, localhost, fichier) ni dans l'artifact. Test local : localStorage vocabfr.install:test = "1".
@@ -31,14 +32,27 @@ const Installer = (() => {
   function installed() {
     try {
       if (navigator.standalone === true) return true;
-      if (/^android-app:\/\//.test(document.referrer || "")) return true;
-      return ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"]
+      // Pas de test sur document.referrer : « android-app://… » vient aussi d'un lien touché dans Gmail ou une autre appli.
+      return ["standalone", "fullscreen", "minimal-ui"]
         .some(m => window.matchMedia && window.matchMedia("(display-mode: " + m + ")").matches);
     } catch (e) { return false; }
   }
+  // Téléphone ou tablette ? En « version pour ordinateur » (réglage par défaut de Chrome sur les grandes tablettes), Android
+  // se présente comme un Linux : reconnu à son écran tactile sans aucune souris (un portable Linux tactile a un pavé).
+  function mobile() {
+    const d = dev();
+    if (d.kind !== "desktop") return true;
+    try {
+      return /X11; Linux/.test(navigator.userAgent || "") && (navigator.maxTouchPoints || 0) > 1 &&
+        window.matchMedia("(any-pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches;
+    } catch (e) { return false; }
+  }
+  // Retour de la connexion unique : le code reçu doit être échangé ici, sinon la connexion casse.
+  function returning() { return typeof NuageSSO !== "undefined" && !!NuageSSO.returning; }
   function test() { try { return localStorage.getItem(INST_LS_TEST) === "1"; } catch (e) { return false; } }
-  // Le vrai site seulement : https, pas l'ancienne adresse github.io (page de déménagement), pas en local.
+  // Téléphone ou tablette, sur le vrai site seulement : https, pas l'ancienne adresse github.io (page de déménagement), pas en local.
   function eligible() {
+    if (!mobile() || returning()) return false;
     if (test()) return true;
     const h = location.hostname || "";
     return location.protocol === "https:" && !/github\.io$/.test(h) && !/^(localhost|127\.|\[::1\])/.test(h) && !/claude\.(ai|site)|claudeusercontent/.test(h);
@@ -77,13 +91,10 @@ const Installer = (() => {
       if (d.browser === "Firefox") return "andfx";
       return "android";
     }
-    if (d.browser === "Firefox") return "deskfx";
-    if (d.browser === "Safari") return "mac";
-    if (d.browser === "Edge") return "edge";
-    return "desktop";
+    return "android";   // tablette Android en « version pour ordinateur »
   }
-  const ALL = [["android", "inst.dev.android"], ["ios", "inst.dev.ios"], ["desktop", "inst.dev.desktop"]];
-  const COUNT = { inapp: 2, ios: 3, ioschrome: 3, iosold: 2, android: 3, samsung: 3, andfx: 3, deskfx: 2, mac: 3, edge: 3, desktop: 3 };
+  const ALL = [["android", "inst.dev.android"], ["ios", "inst.dev.ios"]];
+  const COUNT = { inapp: 2, ios: 3, ioschrome: 3, iosold: 2, android: 3, samsung: 3, andfx: 3 };
 
   function e(tag, cls, txt) { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
   function stepsList(key) {
@@ -145,7 +156,7 @@ const Installer = (() => {
       const k = stepsFor(d);
       const card = e("div", "inst-card");
       card.appendChild(e("h2", null, tr("inst.how")));
-      if (k === "inapp" || k === "deskfx" || k === "iosold") {
+      if (k === "inapp" || k === "iosold") {
         card.appendChild(e("p", "inst-warn", tr("inst." + k + ".text")));
         const cp = e("button", "inst-copy", "🔗 " + tr("inst.copy"));
         cp.type = "button"; cp.id = "instCopy";
@@ -171,6 +182,10 @@ const Installer = (() => {
         c.appendChild(stepsList(k));
         box.appendChild(c);
       });
+      const pc = e("div", "inst-card inst-other");
+      pc.appendChild(e("h3", null, tr("inst.dev.desktop")));
+      pc.appendChild(e("div", null, tr("inst.desktop.text", { url: location.host })));
+      box.appendChild(pc);
     }
     box.appendChild(e("p", "inst-foot", tr("inst.foot")));
     gate.appendChild(box);
@@ -260,9 +275,7 @@ const Installer = (() => {
       if (mq && mq.addEventListener) mq.addEventListener("change", () => { if (installed()) hide(); });
     } catch (x) {}
   }
-  // Après l'enregistrement par l'admin (js/screens/admin-installer.js).
-  function setCached(on) { store(on); }
-  return { start, show, hide, installed, eligible, cached, setCached, check, isShown: () => shown };
+  return { start, show, hide, installed, eligible, mobile, cached, check, isShown: () => shown };
 })();
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => Installer.start());
