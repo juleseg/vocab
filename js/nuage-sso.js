@@ -44,6 +44,14 @@ const NuageSSO = (() => {
   // Page de retour : la page de l'appli elle-même (même origine, sans ?… ni #…).
   function returnUrl() { return location.origin + location.pathname; }
   function lsGet() { try { return JSON.parse(localStorage.getItem(NUAGE_LS) || "null"); } catch (e) { return null; } }
+  // Page ouverte par le retour de nuagepean ? Lu au chargement, avant que takeReturn nettoie l'adresse : l'écran
+  // d'installation (js/installer.js, étape 103) ne doit pas couvrir la fin de la connexion.
+  const returning = (() => {
+    const has = s => { const p = new URLSearchParams(s); return p.has("code") || p.has("error"); };
+    const st = lsGet();
+    return !!st && Date.now() - (Number(st.at) || 0) < NUAGE_MAX_MS &&
+      (has(location.search || "") || has(String(location.hash || "").replace(/^#/, "")));
+  })();
   function lsDel() { try { localStorage.removeItem(NUAGE_LS); } catch (e) {} }
 
   // --- 1. Départ vers le dashboard ---
@@ -189,5 +197,5 @@ const NuageSSO = (() => {
   }
   try { notePage(); window.addEventListener("hashchange", notePage); } catch (e) {}
 
-  return { start, takeReturn, enter, renderLogin, upgradeBanner, renderTicketCard, ticketUrl, appsOf };
+  return { returning, start, takeReturn, enter, renderLogin, upgradeBanner, renderTicketCard, ticketUrl, appsOf };
 })();

@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "103", date: "2026-12-24",
+    points: {
+      ko: ["컴퓨터에서는 Vocab을 설치하지 않고 브라우저에서 바로 쓸 수 있어요. 휴대폰과 태블릿에서는 설치한 앱으로 사용해요."],
+      fr: ["Sur ordinateur, Vocab s'ouvre directement dans le navigateur, sans rien installer. Sur téléphone et tablette, il s'utilise avec l'appli installée."],
+      en: ["On a computer, Vocab opens right in the browser, with nothing to install. On phones and tablets, it is used as an installed app."]
+    }
+  },
+  {
     version: "102", date: "2026-12-21",
     points: {
       ko: ["Claude에게 보내는 요청에 하루·주·월 한도가 생겼어요. 한도에 도달하면 요청이 기다렸다가 자동으로 보내지고, 언제 보내지는지 « Claude에게 요청 » 화면에 표시돼요."],
