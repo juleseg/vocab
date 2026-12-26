@@ -17,7 +17,7 @@ Object.assign(I18N.fr, {
   "hd.filt.alike": "Qui se ressemblent",
   "hd.scope.hardHint": "Tes mots souvent ratés et les mots qui se ressemblent (posés l'un après l'autre), sauf ceux en pause.",
   "dir73.mine": "Ma langue",
-  "dir73.learn": "Langue apprise",
+  "dir73.learn": "Langue étudiée",
   "cl.kept": "{n} cases gardées telles quelles (remplies par toi).",
   "pv.empty": "Rien à valider. Claude remplit maintenant tes cartes directement.",
   "ai.paused": "En pause. Claude a rempli {n} cases. Vous pourrez reprendre plus tard depuis les Réglages.",

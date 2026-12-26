@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "104", date: "2026-12-27",
+    points: {
+      ko: ["프랑스어 화면에서 « langue apprise »라는 표현을 더 분명한 « langue étudiée »(공부하는 언어)로 바꿨어요."],
+      fr: ["« Langue apprise » devient « langue étudiée » : on comprend mieux qu'il s'agit d'une langue que tu es en train d'apprendre."],
+      en: ["In the French version, « langue apprise » is now « langue étudiée » (the language you're studying), which is clearer."]
+    }
+  },
+  {
     version: "103", date: "2026-12-24",
     points: {
       ko: ["컴퓨터에서는 Vocab을 설치하지 않고 브라우저에서 바로 쓸 수 있어요. 휴대폰과 태블릿에서는 설치한 앱으로 사용해요."],

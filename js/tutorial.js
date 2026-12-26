@@ -74,7 +74,7 @@ const Tutorial = (() => {
     { id: "card", ok: () => !!demoList(), show: () => { const d = demoList(); if (d) openList(d.id); },
       target: () => (lv.listId ? $("#lvAdd") : null),
       tryIt: () => { const d = demoList(); if (d) openCardEditor(null, d.id); } },
-    { id: "study", ok: () => !!demoList(), show: () => { const d = demoList(); if (d) openList(d.id); },   // « Ajouter une langue apprise à la liste » (menu de la liste, étape 37 ; remplace « import » à l'étape 51 ; nom : étape 52)
+    { id: "study", ok: () => !!demoList(), show: () => { const d = demoList(); if (d) openList(d.id); },   // « Ajouter une langue étudiée à la liste » (menu de la liste, étape 37 ; remplace « import » à l'étape 51 ; nom : étape 52)
       target: () => $("#lmListMenu"),   // étape 75 : le menu « ⋯ » de la liste (js/listes-menus.js) ; le lien d'origine #lvStudy est caché mais toujours branché
       tryIt: () => { const b = $("#lvStudy"); if (b) b.click(); } },
     { id: "session", ok: reviewFree, show: () => go("review"),
