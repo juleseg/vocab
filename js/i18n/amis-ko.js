@@ -55,7 +55,7 @@ Object.assign(I18N.ko, {
   "am.loading": "불러오는 중…",
   "am.refresh": "새로 고침",
   "am.add": "친구 추가",
-  "am.addHint": "상대의 아이디를 정확히 입력하세요. 상대가 요청을 받고 수락하거나 거절할 수 있습니다.",
+  "am.addHint": "상대의 아이디나 nuagepean 코드를 정확히 입력하세요. 상대가 요청을 받고 수락하거나 거절할 수 있습니다.",
   "am.addPh": "아이디",
   "am.send": "요청 보내기",
   "am.sent": "{id}님에게 요청을 보냈습니다.",

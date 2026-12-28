@@ -151,6 +151,7 @@ const Friends = (() => {
     const my = ++token;
     loading = true; err = "";
     if (currentScreen === "friends") renderFriends();
+    if (typeof AmiNuage !== "undefined") AmiNuage.refresh();   // étape 106 : amis du dashboard (sans attendre)
     await publish(false);   // mes chiffres à jour avant le classement
     try {
       const today = todayStr();
@@ -193,12 +194,14 @@ const Friends = (() => {
   }
   function send() {
     const id = normId(view.input);
-    if (!validId(id)) { toast(t("am.err.notfound")); return; }
+    const code = typeof AmiNuage !== "undefined" && AmiNuage.isCode(view.input);   // étape 106 : code de profil nuagepean
+    if (!validId(id) && !code) { toast(t("am.err.notfound")); return; }
     if (id === Storage.getUser()) { toast(t("am.err.self")); return; }
-    act(() => rpc("friend_send", { p_identifiant: id }),
-      r => t(r && r.result === "accepted" ? "am.nowFriends" : "am.sent", { id: (r && r.identifiant) || id }),
+    const byIdent = validId(id) ? () => rpc("friend_send", { p_identifiant: id }) : null;
+    act(() => typeof AmiNuage !== "undefined" ? AmiNuage.send(view.input, byIdent) : byIdent(),
+      r => r && r.nuage ? t("amn.etat." + r.etat, { nom: r.nom }) : t(r && r.result === "accepted" ? "am.nowFriends" : "am.sent", { id: (r && r.identifiant) || id }),
       null,
-      r => { view.input = ""; Activity.log(r && r.result === "accepted" ? "friend_accept" : "friend_request", { target: (r && r.identifiant) || id }); });
+      r => { view.input = ""; if (r && r.nuage) return; Activity.log(r && r.result === "accepted" ? "friend_accept" : "friend_request", { target: (r && r.identifiant) || id }); });
   }
   function accept(x) { act(() => rpc("friend_accept", { p_id: x.id }), t("am.accepted", { id: x.identifiant }), "friend_accept"); }
   function decline(x) { act(() => rpc("friend_decline", { p_id: x.id }), t("am.declined", { id: x.identifiant })); }
@@ -235,6 +238,7 @@ const Friends = (() => {
     League.reset(); Duels.reset();   // étape 44
     Messages.reset();   // étape 53
     Teams.reset();   // étape 54
+    if (typeof AmiNuage !== "undefined") AmiNuage.reset();   // étape 106
     lastPub = ""; view.input = ""; view.rankTab = "cards"; view.busy = false;
     renderBadge();
   }
