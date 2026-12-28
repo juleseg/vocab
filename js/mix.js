@@ -19,13 +19,16 @@
 //   même barème d'XP (XP.onAnswer), même apprentissage auditif (Auditif.plan), mêmes mots difficiles, bilans, « Ma phrase ».
 //   Fin : rv.s.mode = "mix", résumé commun (renderSessionSummary : journal « session » mode mix, XP de session, « Rejouer les ratés »
 //   en Mix).
-// - Prononciation : « Passer » (speakSkip, js/modes/prononciation.js) garde la carte dans un autre exercice et coupe le micro pour
-//   le reste de ce Mix (mixSpeakSkip).
-// État : rv.s.mix = { total, cur, curLog, last, noSpeak } ; rv.s.queue = éléments { id, lang, dir, m, g?, lk? } ou grille
+// - « Impossible de parler » / « Impossible d'écouter » (étape 105) : bouton sous l'exercice Prononciation ou Dictée tant que la carte
+//   n'a pas de réponse. Le même mot est reposé tout de suite dans un autre exercice, sans note, et cet exercice (lui seul) n'est plus
+//   tiré pendant MIX_CANT_MS, même dans un nouveau Mix (mixCant ; en mémoire seulement : oublié si l'appli est rechargée).
+// État : rv.s.mix = { total, cur, curLog, last } ; rv.s.queue = éléments { id, lang, dir, m, g?, lk? } ou grille
 // { m: "pairs", id, ids, picked, p } ; rv.s.game = partie commune des exercices de jeu (notation, gameIsLive).
 const MIX_MODES = ["cards", "write", "mcq", "order", "dictation", "speak"];
 const MIX_COUNTS = [10, 20, 30];
 const MIX_PAIRS = 4, MIX_PAIRS_EVERY = 10, MIX_PAIRS_P = 0.5;
+const MIX_CANT_MS = 15 * 60000;                       // durée de la pause après « Impossible de parler / d'écouter »
+const mixCantUntil = { speak: 0, dictation: 0 };      // exercice → heure de fin de la pause
 const MIX_ICON = { mix: "🎲", cards: "🃏", write: "✍️", mcq: GAME_ICON.mcq, order: GAME_ICON.order, pairs: GAME_ICON.pairs,
   dictation: LISTEN_ICON.dictation, speak: LISTEN_ICON.speak };
 function isMixMode(m) { return m === "mix"; }
@@ -68,7 +71,7 @@ function startMix(cfg) {
 function mixInit(s) {
   const flat = arr(s.queue).filter(q => q && q.id && !q.ids);
   s.mode = "mix";
-  s.mix = { total: new Set(flat.map(q => q.id)).size, cur: null, curLog: -1, last: null, noSpeak: false };
+  s.mix = { total: new Set(flat.map(q => q.id)).size, cur: null, curLog: -1, last: null };
   s.game = { mode: "mix", ok: 0, bad: 0, errors: null, hints: 0, missed: [], cardIds: [], meta: {}, done: false, startedAt: s.startedAt };
   if (!s.lks) s.lks = {};
   flat.forEach(q => {
@@ -117,8 +120,8 @@ function mixOptions(s, c, item) {
   const mq = mcqItem(q); if (mq) out.push({ m: "mcq", g: mq });
   const oq = orderItem(q, "both"); if (oq) out.push({ m: "order", g: oq });
   const lg = gameLg(c, L);
-  const dk = lisKinds(c, L, "dictation", "both", lg); if (dk.length) out.push({ m: "dictation", lk: pick(dk) });
-  if (!s.mix.noSpeak && lisCanSpeak() && Speech.has(L)) { const sk = lisKinds(c, L, "speak", "both", lg); if (sk.length) out.push({ m: "speak", lk: pick(sk) }); }
+  const dk = mixCantNow("dictation") ? [] : lisKinds(c, L, "dictation", "both", lg); if (dk.length) out.push({ m: "dictation", lk: pick(dk) });
+  if (!mixCantNow("speak") && lisCanSpeak() && Speech.has(L)) { const sk = lisKinds(c, L, "speak", "both", lg); if (sk.length) out.push({ m: "speak", lk: pick(sk) }); }
   return out;
 }
 // Tire l'exercice de l'élément en tête (nouvelle carte, ou carte « Raté » revenue). false = carte inutilisable.
@@ -226,10 +229,22 @@ function mixNext(s, item) {
   if (s.queue[0] === item) s.queue.shift();
   if (currentScreen === "review") renderReview();
 }
-// Prononciation, « Passer » : plus de micro dans ce Mix ; la carte reste et reçoit un autre exercice.
-function mixSpeakSkip(s) {
-  s.mix.noSpeak = true;
+// --- « Impossible de parler » / « Impossible d'écouter » (étape 105) ---
+function mixCantNow(m) { return Date.now() < mixCantUntil[m]; }
+// Bouton sous l'exercice (m = "speak" | "dictation"), appelé par les deux modes ; null hors d'un Mix.
+function mixCantBtn(s, m) {
+  if (!s.mix) return null;
+  const b = el("button", "btn mix-cant", t("mix.cant." + m));
+  b.type = "button";
+  b.addEventListener("click", () => mixCant(s, m));
+  return b;
+}
+// La carte reste en tête de file, sans note, et reçoit un autre exercice.
+function mixCant(s, m) {
+  if (rv.s !== s || !s.mix) return;
+  SpeechRec.stop(); Speech.stop();
+  mixCantUntil[m] = Date.now() + MIX_CANT_MS;
   s.mix.cur = null;
-  toast(t("mix.noMic"));
+  toast(t("mix.cant." + m + ".done", { n: MIX_CANT_MS / 60000 }));
   renderReview();
 }

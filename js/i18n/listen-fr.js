@@ -40,10 +40,10 @@ Object.assign(I18N.fr, {
   "ls.s.showSent": "💡 Voir la phrase",
   "ls.s.countOk": "✓ Compter juste",
   "ls.s.skip": "Passer",
-  "ls.s.err.denied": "Micro refusé. Autorise le micro pour ce site dans les réglages du navigateur ou du téléphone, ou touche « Passer ».",
-  "ls.s.err.mic": "Aucun micro trouvé. Branche ou autorise un micro, ou touche « Passer ».",
-  "ls.s.err.network": "La reconnaissance vocale a besoin d'Internet. Vérifie la connexion, ou touche « Passer ».",
-  "ls.s.err.lang": "Ce navigateur ne reconnaît pas le {lang} parlé. Touche « Passer ».",
+  "ls.s.err.denied": "Micro refusé. Autorise le micro pour ce site dans les réglages du navigateur ou du téléphone, ou touche « {skip} ».",
+  "ls.s.err.mic": "Aucun micro trouvé. Branche ou autorise un micro, ou touche « {skip} ».",
+  "ls.s.err.network": "La reconnaissance vocale a besoin d'Internet. Vérifie la connexion, ou touche « {skip} ».",
+  "ls.s.err.lang": "Ce navigateur ne reconnaît pas le {lang} parlé. Touche « {skip} ».",
   "ls.s.err.nospeech": "Je n'ai rien entendu. Touche « Parler » et dis le mot.",
-  "ls.s.err.other": "La reconnaissance vocale n'a pas marché. Réessaie, ou touche « Passer »."
+  "ls.s.err.other": "La reconnaissance vocale n'a pas marché. Réessaie, ou touche « {skip} »."
 });

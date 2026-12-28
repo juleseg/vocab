@@ -40,10 +40,10 @@ Object.assign(I18N.en, {
   "ls.s.showSent": "💡 Show the sentence",
   "ls.s.countOk": "✓ Count as right",
   "ls.s.skip": "Skip",
-  "ls.s.err.denied": "Microphone blocked. Allow the microphone for this site in your browser or phone settings, or tap “Skip”.",
-  "ls.s.err.mic": "No microphone found. Connect or allow a microphone, or tap “Skip”.",
-  "ls.s.err.network": "Speech recognition needs the Internet. Check your connection, or tap “Skip”.",
-  "ls.s.err.lang": "This browser can't recognise spoken {lang}. Tap “Skip”.",
+  "ls.s.err.denied": "Microphone blocked. Allow the microphone for this site in your browser or phone settings, or tap “{skip}”.",
+  "ls.s.err.mic": "No microphone found. Connect or allow a microphone, or tap “{skip}”.",
+  "ls.s.err.network": "Speech recognition needs the Internet. Check your connection, or tap “{skip}”.",
+  "ls.s.err.lang": "This browser can't recognise spoken {lang}. Tap “{skip}”.",
   "ls.s.err.nospeech": "I didn't hear anything. Tap “Speak” and say the word.",
-  "ls.s.err.other": "Speech recognition didn't work. Try again, or tap “Skip”."
+  "ls.s.err.other": "Speech recognition didn't work. Try again, or tap “{skip}”."
 });

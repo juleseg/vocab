@@ -447,3 +447,6 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 /* === LIMITES CLAUDE PAR PERSONNE (ÉTAPE 102) : demande en attente de crédits === */
 .qc-held { margin-top: 6px; font-size: 14px; opacity: .85; }
 .qc-manage { font-weight: 600; white-space: nowrap; }
+
+/* Étape 105 : « Impossible de parler » / « Impossible d'écouter » dans le Mix (js/mix.js) */
+.mix-cant { width: 100%; margin-top: 12px; }
