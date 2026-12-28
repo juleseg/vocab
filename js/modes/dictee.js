@@ -201,6 +201,8 @@ function renderDictationSession(root) {
     const b = el("button", "btn primary", t("write.check"));
     b.addEventListener("click", check);
     root.appendChild(b);
+    const cant = mixCantBtn(s, "dictation");   // Mix : « Impossible d'écouter » (étape 105, js/mix.js)
+    if (cant) root.appendChild(cant);
     setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   } else {
     inp.readOnly = true;

@@ -6,7 +6,7 @@
 // 5 propositions comparées à toutes les réponses acceptées (lisKey : règles normalize de la langue, ponctuation ignorée).
 // Déroulé : 3 essais ; « Écouter le modèle » ; « Voir le mot » / « Voir la phrase » (indice). Note proposée : juste au 1er essai = Su ;
 // juste au 2e ou 3e essai, ou avec l'indice = À revoir ; 3 échecs = Pas su. « Compter juste » (la reconnaissance se trompe
-// parfois) : le dernier essai compte comme juste. « Passer » : la carte quitte la session sans note.
+// parfois) : le dernier essai compte comme juste. « Passer » : la carte quitte la session sans note (dans un Mix : « Impossible de parler », js/mix.js).
 // Mode masqué si le navigateur n'a pas la reconnaissance vocale. Le micro est demandé par le navigateur au premier
 // « Parler » seulement. Micro refusé, réseau, langue non prise en charge : message clair, la session continue (Passer).
 // État de la carte en cours : rv.s.p = { key, tries (essais ratés), heard (dernier texte compris), status, hint, err, okTry }.
@@ -79,7 +79,6 @@ function speakGrade(result) { SpeechRec.stop(); rv.s.p = null; gradeCurrent(resu
 function speakSkip() {
   SpeechRec.stop(); Speech.stop();
   rv.s.p = null;
-  if (rv.s.mix) { mixSpeakSkip(rv.s); return; }   // Mix (étape 70, js/mix.js) : la carte reste, dans un autre exercice, sans micro
   rv.s.queue.shift();
   renderReview();
 }
@@ -139,7 +138,7 @@ function renderSpeakSession(root) {
       });
     });
     root.appendChild(mic);
-    if (p.err) root.appendChild(el("div", "ls-msg bad", t(p.err, { lang: langName(it.L) })));
+    if (p.err) root.appendChild(el("div", "ls-msg bad", t(p.err, { lang: langName(it.L), skip: t(s.mix ? "mix.cant.speak" : "ls.s.skip") })));
     if (p.heard) {
       const h = el("div", "ls-heard");
       h.append(el("div", "wr-lbl", t("ls.s.heard")), el("div", "ls-heard-txt", "« " + p.heard + " »"));
@@ -166,10 +165,14 @@ function renderSpeakSession(root) {
       ok.addEventListener("click", () => { SpeechRec.stop(); p.okTry = p.tries; p.status = "ok"; p.forced = true; renderReview(); });
       row.appendChild(ok);
     }
-    const skip = el("button", "btn", t("ls.s.skip"));
-    skip.addEventListener("click", speakSkip);
-    row.appendChild(skip);
-    root.appendChild(row);
+    const cant = mixCantBtn(s, "speak");   // Mix : « Impossible de parler » à la place de « Passer » (étape 105, js/mix.js)
+    if (!cant) {
+      const skip = el("button", "btn", t("ls.s.skip"));
+      skip.addEventListener("click", speakSkip);
+      row.appendChild(skip);
+    }
+    if (row.childNodes.length) root.appendChild(row);
+    if (cant) root.appendChild(cant);
   } else {
     const ok = p.status === "ok";
     const box = el("div", "card wr-res " + (ok ? (speakResult(p) === "known" ? "ok" : "acc") : "bad"));
