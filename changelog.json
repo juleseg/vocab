@@ -1,5 +1,13 @@
 [
  {
+  "version": 105,
+  "notes": {
+   "ko": "믹스: 발음과 받아쓰기에 « 지금은 말할 수 없어요 », « 지금은 들을 수 없어요 » 버튼이 생겼어요. 같은 단어가 바로 다른 연습으로 나오고, 그 연습은 15분 동안 쉬어요.",
+   "fr": "Mix : boutons « Impossible de parler » et « Impossible d'écouter » en Prononciation et en Dictée. Le même mot revient tout de suite dans un autre exercice, et celui-là fait une pause de 15 minutes.",
+   "en": "Mix: new « Can't speak now » and « Can't listen now » buttons in Pronunciation and Dictation. The same word comes right back in another exercise, and that one takes a 15-minute break."
+  }
+ },
+ {
   "version": 104,
   "notes": {
    "ko": "프랑스어 화면에서 « langue apprise »라는 표현을 더 분명한 « langue étudiée »(공부하는 언어)로 바꿨어요.",
