@@ -55,7 +55,7 @@ Object.assign(I18N.en, {
   "am.loading": "Loading…",
   "am.refresh": "Refresh",
   "am.add": "Add a friend",
-  "am.addHint": "Type their exact username. They will get a request and can accept or decline it.",
+  "am.addHint": "Type their exact username or nuagepean code. They will get a request and can accept or decline it.",
   "am.addPh": "Username",
   "am.send": "Send request",
   "am.sent": "Request sent to {id}.",

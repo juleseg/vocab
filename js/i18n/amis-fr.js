@@ -55,7 +55,7 @@ Object.assign(I18N.fr, {
   "am.loading": "Chargement…",
   "am.refresh": "Actualiser",
   "am.add": "Ajouter un ami",
-  "am.addHint": "Tape son identifiant exact. Il recevra une demande et pourra l'accepter ou la refuser.",
+  "am.addHint": "Tape son identifiant exact ou son code nuagepean. L'autre personne recevra une demande et pourra l'accepter ou la refuser.",
   "am.addPh": "Identifiant",
   "am.send": "Envoyer la demande",
   "am.sent": "Demande envoyée à {id}.",

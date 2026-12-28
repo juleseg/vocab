@@ -450,3 +450,8 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 
 /* Étape 105 : « Impossible de parler » / « Impossible d'écouter » dans le Mix (js/mix.js) */
 .mix-cant { width: 100%; margin-top: 12px; }
+
+/* Étape 106 : code de profil nuagepean dans la carte « Mon lien d'ajout » (js/ami-nuage.js) */
+.an-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.an-t { font-weight: 600; }
+.an-code { font-size: 26px; font-weight: 700; letter-spacing: 2px; margin: 4px 0; font-variant-numeric: tabular-nums; }

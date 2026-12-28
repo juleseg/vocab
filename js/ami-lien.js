@@ -149,8 +149,8 @@ const AmiLien = (() => {
   function start() { missing = false; setTimeout(sync, 1500); }
 
   // --- Partager / copier ---
-  function copy(text) {
-    const done = ok => toast(ok ? t("aml.copied") : t("about.copyFail", { url: text }));
+  function copy(text, okText) {
+    const done = ok => toast(ok ? okText || t("aml.copied") : t("about.copyFail", { url: text }));
     const legacy = () => {
       try {
         const ta = document.createElement("textarea");
@@ -168,20 +168,19 @@ const AmiLien = (() => {
     } catch (e) {}
     done(legacy());
   }
-  async function share() {
-    const url = link();
-    const data = { title: t("appTitle"), text: t("aml.shareText", { id: me() }), url };
+  async function share(url, text) {
+    const data = { title: t("appTitle"), text, url };
     let can = false;
     try { can = !!navigator.share && (!navigator.canShare || navigator.canShare(data)); } catch (e) { can = false; }
     if (!can) { copy(url); return; }
     try { await navigator.share(data); } catch (e) { if (!(e && e.name === "AbortError")) copy(url); }
   }
-  function showQr() {
-    const url = link(), body = el("div", "al-qrbox");
+  function showQr(url, name, help) {
+    const body = el("div", "al-qrbox");
     const q = QR.svg(url, 260);
-    if (q) { q.setAttribute("aria-label", t("aml.qrAlt", { id: me() })); body.appendChild(q); }
-    body.appendChild(el("div", "al-qrid", me()));
-    body.appendChild(el("p", "muted", t("aml.qrHelp")));
+    if (q) { q.setAttribute("aria-label", t("aml.qrAlt", { id: name })); body.appendChild(q); }
+    body.appendChild(el("div", "al-qrid", name));
+    body.appendChild(el("p", "muted", help));
     openModal("📷 " + t("aml.qrTitle"), body, [{ label: t("aml.close") }]);
   }
   function askReset() {
@@ -204,9 +203,9 @@ const AmiLien = (() => {
     const btns = el("div", "btns al-btns");
     const bS = el("button", "btn primary", t("aml.share")), bC = el("button", "btn", t("aml.copy")), bQ = el("button", "btn", "📷 " + t("aml.qr"));
     [bS, bC, bQ].forEach(b => { b.type = "button"; });
-    bS.addEventListener("click", share);
+    bS.addEventListener("click", () => share(link(), t("aml.shareText", { id: me() })));
     bC.addEventListener("click", () => copy(link()));
-    bQ.addEventListener("click", showQr);
+    bQ.addEventListener("click", () => showQr(link(), me(), t("aml.qrHelp")));
     btns.append(bS, bC, bQ);
     c.appendChild(btns);
     const m = ensureMine();
@@ -232,6 +231,8 @@ const AmiLien = (() => {
       r.type = "button";
       r.addEventListener("click", askReset);
       c.appendChild(r);
+      const nu = typeof AmiNuage !== "undefined" ? AmiNuage.block() : null;   // étape 106 : mon code nuagepean
+      if (nu) c.appendChild(nu);
     }
     return c;
   }
@@ -244,5 +245,5 @@ const AmiLien = (() => {
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastSync > 60000) sync(); });
   } catch (e) {}
 
-  return { link, card, sync, start, capture, pending: () => mineRecus().length, waiting: () => recus().length, showQr };
+  return { link, card, sync, start, capture, pending: () => mineRecus().length, waiting: () => recus().length, copy, share, showQr };
 })();
