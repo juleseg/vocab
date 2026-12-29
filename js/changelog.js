@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "107", date: "2026-12-29",
+    points: {
+      ko: ["화면 위쪽에 nuagepean 로고가 생겼어요. 누르면 nuagepean으로 돌아가요."],
+      fr: ["Le logo nuagepean est maintenant en haut de l'écran : touche-le pour revenir à nuagepean."],
+      en: ["The nuagepean logo is now at the top of the screen: tap it to go back to nuagepean."]
+    }
+  },
+  {
     version: "106", date: "2026-12-28",
     points: {
       ko: ["친구: nuagepean으로 로그인하면 내 nuagepean 코드가 친구 화면에 나와요. 친구의 코드를 입력해 요청을 보내고, 상대가 수락하면 모든 nuagepean 앱에서 친구가 돼요."],

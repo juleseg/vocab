@@ -4,6 +4,7 @@
 // Bouton de l'écran de connexion, bandeau de l'écran « Ajoute ton e-mail », carte des tickets des Réglages
 // (js/nuage-sso.js, clés nu.*).
 Object.assign(I18N.fr, {
+  "nu.home": "Retour à nuagepean",
   "nu.login": "Se connecter avec nuagepean",
   "nu.loginHint": "Un seul mot de passe pour toutes les applis nuagepean.",
   "nu.or": "ou",

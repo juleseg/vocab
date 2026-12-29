@@ -6,7 +6,7 @@
 // Installation fichier par fichier ; le cache des images « vocab-img » (étape 49) est gardé à l'activation.
 const CACHE = "vocab-v14";   // étape 100 : anciens fichiers de l'administration retirés du cache
 const CORE = ["./", "./index.html", "./config.js", "./pwa.js", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/nuagepean.svg"];
 
 // Un fichier à la fois : un fichier qui échoue ne fait plus échouer les autres (il sera pris au réseau plus tard).
 const addEach = (c, urls) => Promise.all(urls.map((u) => c.add(u).catch(() => {})));

@@ -3,6 +3,7 @@
 // === I18N : NUAGEPEAN 통합 로그인과 티켓 (ÉTAPE 98) — 한국어 (ko) ===
 // 로그인 화면 버튼, « 이메일 추가 » 화면 안내, 설정의 티켓 카드 (js/nuage-sso.js, 키 nu.*).
 Object.assign(I18N.ko, {
+  "nu.home": "nuagepean으로 돌아가기",
   "nu.login": "nuagepean으로 로그인",
   "nu.loginHint": "모든 nuagepean 앱을 비밀번호 하나로 사용해요.",
   "nu.or": "또는",
