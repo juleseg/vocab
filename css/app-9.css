@@ -455,3 +455,10 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 .an-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
 .an-t { font-weight: 600; }
 .an-code { font-size: 26px; font-weight: 700; letter-spacing: 2px; margin: 4px 0; font-variant-numeric: tabular-nums; }
+
+/* Étape 107 : logo nuagepean de l'en-tête, lien vers le dashboard (zone tactile de 44 px, logo de 28 px) */
+.nu-logo { flex: 0 0 44px; width: 44px; height: 44px; margin: 0 -2px 0 -8px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+.nu-logo img { width: 28px; height: 28px; display: block; }
+.nu-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+header.top .nu-logo + h1 { flex: 1 1 auto; }
+@media (max-width: 350px) { header.top { gap: 4px; } .syn-pill { font-size: 12px; padding: 6px 8px; } }

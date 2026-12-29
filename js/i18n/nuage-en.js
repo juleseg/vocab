@@ -3,6 +3,7 @@
 // === I18N : NUAGEPEAN SINGLE SIGN-ON AND TICKETS (ÉTAPE 98) — ENGLISH (en) ===
 // Sign-in screen button, « Add your e-mail » screen banner, Settings ticket card (js/nuage-sso.js, keys nu.*).
 Object.assign(I18N.en, {
+  "nu.home": "Back to nuagepean",
   "nu.login": "Sign in with nuagepean",
   "nu.loginHint": "One password for all nuagepean apps.",
   "nu.or": "or",
