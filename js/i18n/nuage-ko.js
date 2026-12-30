@@ -8,6 +8,8 @@ Object.assign(I18N.ko, {
   "nu.loginHint": "모든 nuagepean 앱을 비밀번호 하나로 사용해요.",
   "nu.or": "또는",
   "nu.leaving": "nuagepean 여는 중…",
+  "nu.google": "Google로 계속하기",
+  "nu.gLeaving": "Google 여는 중…",
   "nu.upBanner": "이메일을 추가하면 nuagepean 통합 로그인을 쓸 수 있어요.",
   "nu.err.denied": "nuagepean 계정에 vocab 사용 권한이 없어요. Jules에게 물어보세요.",
   "nu.err.cancel": "nuagepean 로그인이 취소됐어요.",

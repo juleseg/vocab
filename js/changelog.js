@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "109", date: "2026-12-30",
+    points: {
+      ko: ["로그인 화면에 « Google로 계속하기 » 버튼이 생겼어요. nuagepean 로그인과 같은 계정이 열려요."],
+      fr: ["Écran de connexion : nouveau bouton « Continuer avec Google », sous celui de nuagepean. Il ouvre le même compte."],
+      en: ["Sign-in screen: new « Continue with Google » button, below the nuagepean one. It opens the same account."]
+    }
+  },
+  {
     version: "108", date: "2026-12-30",
     points: {
       ko: ["설정 → 알림: nuagepean으로 로그인하면 받을 알림(앱, 이메일, 받지 않기)을 이제 모든 앱에서 한곳에서 정해요. 꺼 둔 알림은 그대로 꺼져 있어요."],

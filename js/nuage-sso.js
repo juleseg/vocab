@@ -25,6 +25,10 @@
 const NUAGE_PROVIDER = "custom:nuagepean";
 const NUAGE_DASH = "https://dashboard.nuagepean.fr";
 const NUAGE_APP = "vocab";
+// Étape 109 (D-vocab-10) : « Continuer avec Google » passe par nuagepean (juleseg/dashboard, contrats/connexion.md) : même
+// adresse de départ, ouverte par <dashboard>/avec-google?suite=…, qui va droit chez Google. Aucun client Google dans Vocab.
+const NUAGE_GOOGLE = NUAGE_DASH + "/avec-google?suite=";
+const NUAGE_G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.87.92 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const NUAGE_LS = "vocabfr.nuage:pkce";        // { v: code_verifier, at: heure du départ }
 const NUAGE_MAX_MS = 15 * 60 * 1000;          // retour accepté pendant 15 min
 
@@ -56,7 +60,7 @@ const NuageSSO = (() => {
 
   // --- 1. Départ vers le dashboard ---
   let leaving = false;
-  async function start() {
+  async function start(google) {
     if (leaving || auth.busy) return;
     const a = api();
     if (!a || !window.crypto || !crypto.subtle) { authError("auth.err.server"); return; }
@@ -71,14 +75,26 @@ const NuageSSO = (() => {
         provider: NUAGE_PROVIDER, redirect_to: returnUrl(),
         code_challenge: await challengeOf(v), code_challenge_method: "s256"
       });
-      renderLeaving();
-      location.assign(a.url + "/auth/v1/authorize?" + q.toString());
+      const url = a.url + "/auth/v1/authorize?" + q.toString();
+      renderLeaving(google);
+      location.assign(google ? NUAGE_GOOGLE + encodeURIComponent(url) : url);
     } catch (e) { leaving = false; authError("auth.err.server"); }
   }
-  function renderLeaving() {
-    const b = document.querySelector(".nu-btn");
-    if (b) { b.disabled = true; b.textContent = t("nu.leaving"); }
+  function renderLeaving(google) {
+    const b = document.querySelector(".nu-btn"), g = document.querySelector(".nu-google");
+    if (b) b.disabled = true;
+    if (g) g.disabled = true;
+    if (google) { if (g) g.querySelector("span").textContent = t("nu.gLeaving"); }
+    else if (b) b.textContent = t("nu.leaving");
   }
+  // Touche Retour depuis nuagepean ou Google : le navigateur peut rendre la page telle quelle, boutons éteints. On les rallume.
+  window.addEventListener("pageshow", e => {
+    if (!e.persisted || !leaving) return;
+    leaving = false;
+    const b = document.querySelector(".nu-btn"), g = document.querySelector(".nu-google");
+    if (b) { b.disabled = false; b.textContent = t("nu.login"); }
+    if (g) { g.disabled = false; g.querySelector("span").textContent = t("nu.google"); }
+  });
 
   // --- 3. Retour du dashboard (appelé par js/app.js, avant la reprise de la session gardée) ---
   // Renvoie null (rien à faire), { session, isNew } (connecté), { denied: true } ou { error: clé i18n }.
@@ -155,14 +171,20 @@ const NuageSSO = (() => {
     return true;
   }
 
-  // --- Écran de connexion : gros bouton en haut ---
+  // --- Écran de connexion : gros bouton nuagepean en haut, Google en dessous (étape 109) ---
   function renderLogin(root) {
     const box = el("div", "card nu-card");
     const b = el("button", "btn primary nu-btn", t("nu.login"));
     b.type = "button";
-    b.addEventListener("click", start);
+    b.addEventListener("click", () => start(false));
     box.appendChild(b);
     box.appendChild(el("div", "hint nu-hint", t("nu.loginHint")));
+    const g = el("button", "btn nu-google");
+    g.type = "button";
+    g.innerHTML = NUAGE_G_LOGO;
+    g.appendChild(el("span", null, t("nu.google")));
+    g.addEventListener("click", () => start(true));
+    box.appendChild(g);
     root.appendChild(box);
     root.appendChild(el("div", "nu-or", t("nu.or")));
   }
