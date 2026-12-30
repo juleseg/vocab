@@ -1,5 +1,12 @@
 // =====================================================================
-// Supabase Edge Function « send-push » — appli de vocabulaire, version 45
+// Supabase Edge Function « send-push » — appli de vocabulaire, version 46
+// (Version 46, étape 108 : les réglages « recevoir ou non » sont dans le dashboard nuagepean (juleseg/dashboard,
+//  contrats/notifications.md). Avant chaque notification, on demande au dashboard ; on envoie seulement s'il répond
+//  « appli: true ». Il envoie lui-même l'e-mail. Dashboard en panne, clé absente ou sql/etape108.sql pas installé :
+//  envoi comme avant. Ordre : catégorie déjà coupée dans Vocab, règle du jour, limite du jour, heures calmes, PUIS dashboard
+//  (au moment du vrai départ, donc à la fin des heures calmes). Un appel = une notification comptée : jamais deux appels
+//  pour la même. Pas de question pour un test ni pour les messages techniques à l'admin. Raisons ajoutées dans l'historique :
+//  nuage_mail = partie seulement par e-mail ; nuage_off = coupée dans le dashboard, ou au-delà du maximum par jour.)
 // (Version 45, étape 100 : l'administration a quitté l'appli pour le dashboard nuagepean. Les alertes à l'admin (erreurs,
 //  sauvegarde, message reçu) ouvrent https://dashboard.nuagepean.fr/vocab-admin.html#erreurs / #sauvegardes /
 //  #messages/<uuid du compte> (ADMIN_URL). Les alertes aux modérateurs (mod_alerts_svc) ne sont plus envoyées : plus
@@ -25,9 +32,10 @@
 //                                         (étape 53, déclencheur msg_alert de la base, à chaque message écrit à l'équipe)
 //                                              alert = { kind: "message", from, text, unread }
 //                                                                          → secret partagé seulement
+//   { action: "sujets" }                  déclare les sujets de Vocab au dashboard (installation) → secret partagé seulement
 //   GET ?click=<id> ou { action: "click", id }   notification touchée (appelé par sw.js ; id = identifiant
 //                                                aléatoire de l'envoi, connu seulement de l'appareil qui l'a reçu)
-//   GET (sans paramètre)                  { ok, function, version } (l'appli vérifie la version)
+//   GET (sans paramètre)                  { ok, function, version, dashboard } (dashboard : la clé est présente)
 //
 // campaign = {
 //   template_id?: uuid            modèle (ses textes sont relus en base), sinon :
@@ -74,6 +82,7 @@
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (ex. mailto:vous@exemple.fr), PUSH_CRON_SECRET,
 //   APP_URL (facultatif, par défaut https://juleseg.github.io/vocab/),
 //   ADMIN_URL (facultatif, par défaut https://dashboard.nuagepean.fr/vocab-admin.html : administration, étape 100).
+//   DASHBOARD_API_KEY (secrets/.env, jamais dans un log ni une réponse), DASHBOARD_URL (défaut https://dashboard.nuagepean.fr).
 //   SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 //
 // Déploiement : supabase functions deploy send-push --no-verify-jwt
@@ -83,7 +92,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // === CONFIG ===
-const VERSION = "45";
+const VERSION = "46";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const VAPID_PUBLIC = (Deno.env.get("VAPID_PUBLIC_KEY") ?? "").trim();
@@ -92,6 +101,8 @@ const VAPID_SUBJECT = (Deno.env.get("VAPID_SUBJECT") ?? "").trim();
 const PUSH_SECRET = (Deno.env.get("PUSH_CRON_SECRET") ?? "").trim();
 const APP_URL = (Deno.env.get("APP_URL") ?? "https://juleseg.github.io/vocab/").trim();
 const ADMIN_URL = (Deno.env.get("ADMIN_URL") ?? "https://dashboard.nuagepean.fr/vocab-admin.html").trim();   // étape 100
+const DASH_KEY = (Deno.env.get("DASHBOARD_API_KEY") ?? "").trim();                                               // étape 108
+const DASH_API = (Deno.env.get("DASHBOARD_URL") ?? "https://dashboard.nuagepean.fr").trim().replace(/\/+$/, "") + "/api/v1/notifications";
 
 const CATEGORIES = ["reminders", "streak", "friends", "announcements"];
 const SCREENS: Record<string, string> = {
@@ -352,6 +363,87 @@ async function syncPublicKey() {
   keySynced = true;
 }
 
+// === RÉGLAGES DU DASHBOARD NUAGEPEAN (ÉTAPE 108) ===
+// Un sujet par catégorie. Les id ne changent jamais ; titre et detail sont vus par tout le monde dans le dashboard.
+const SUJETS: Record<string, { id: string; titre: string; detail: string }> = {
+  reminders: { id: "rappels", titre: "Rappels de révision", detail: "Des cartes t'attendent, ou ton objectif du jour n'est pas encore fait." },
+  streak: { id: "serie", titre: "Ma série", detail: "Ta série de jours est en danger, sauvée par un gel, ou atteint un palier." },
+  friends: { id: "amis", titre: "Amis, duels et équipes", detail: "Demandes d'ami, listes reçues, duels, encouragements, ligue et équipes." },
+  announcements: { id: "annonces", titre: "Annonces et réponses", detail: "Nouveautés de Vocab, messages de l'équipe, réponses à tes idées et à tes phrases." },
+};
+type Ask = { user_id: string; compte: string; title: string; body: string };
+type Answer = { appli: boolean; mail: boolean };
+let dashDown = 0;                                            // en panne : plus aucune question jusqu'à cette heure
+
+async function dashCall(method: string, path: string, body: unknown): Promise<{ st: number; data: any }> {
+  try {
+    const res = await fetch(DASH_API + path, {
+      method, headers: { Authorization: `Bearer ${DASH_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(5_000),
+    });
+    return { st: res.status, data: await res.json().catch(() => null) };
+  } catch { return { st: 0, data: null }; }
+}
+async function declareSujets(): Promise<Record<string, unknown>> {
+  if (!DASH_KEY) return { ok: false, error: "key_missing" };
+  const r = await dashCall("PUT", "/sujets", { sujets: Object.values(SUJETS).map((s) => ({ ...s, appli: true, mail: false })) });
+  return r.st === 200 ? { ok: true, sujets: r.data?.sujets } : { ok: false, error: r.st ? `dashboard ${r.st}` : "dashboard injoignable" };
+}
+// Nom de chaque compte pour le dashboard (sub nuagepean ou e-mail confirmé). Vide : on envoie comme avant.
+async function dashAccounts(ids: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (!DASH_KEY || !ids.length) return out;
+  const { data, error } = await sb.rpc("push_svc_nuage", { p_users: ids });
+  if (error) { if (!isMissing(error)) console.error("send-push push_svc_nuage", errText(error)); return out; }
+  for (const x of arr<{ user_id: string; compte: string }>(data)) out.set(x.user_id, x.compte);
+  return out;
+}
+// Une question par notification. Compte absent de la réponse rendue ici = pas de décision : envoyer comme avant.
+// Même texte : jusqu'à 200 comptes par appel. Jamais de second appel, même après une erreur.
+async function askDashboard(category: string, asks: Ask[], url: string): Promise<Map<string, Answer>> {
+  const out = new Map<string, Answer>();
+  const groups = new Map<string, Ask[]>();
+  for (const a of asks) {
+    const k = JSON.stringify([a.title, a.body]);
+    groups.set(k, [...(groups.get(k) ?? []), a]);
+  }
+  const lots: Ask[][] = [];
+  for (const g of groups.values()) for (let i = 0; i < g.length; i += 200) lots.push(g.slice(i, i + 200));
+  let why = "";
+  await runAll(lots, async (lot) => {
+    if (Date.now() < dashDown) return;
+    const { title, body } = lot[0];
+    const r = await dashCall("POST", "", {
+      sujet: SUJETS[category].id, titre: title.trim() || body, texte: title.trim() ? body : "", url, comptes: lot.map((a) => a.compte),
+    });
+    if (r.st === 200 && Array.isArray(r.data?.resultats)) {
+      const by = new Map(arr<{ compte: string; appli?: boolean; mail?: boolean }>(r.data.resultats).map((x) => [x.compte, x]));
+      for (const a of lot) {
+        const x = by.get(a.compte);
+        if (x) out.set(a.user_id, { appli: x.appli === true, mail: x.mail === true });
+      }
+      return;
+    }
+    why = r.st ? `réponse ${r.st} ${String(r.data?.error ?? "").slice(0, 40)}`.trim() : "pas de réponse";
+    if (r.st === 0 || r.st >= 500 || r.st === 401 || r.st === 403) dashDown = Date.now() + 60_000;
+    else if (r.data?.error === "sujet_inconnu") await declareSujets();    // pour la prochaine fois
+  });
+  if (why) {
+    console.warn("send-push dashboard :", why);
+    try {
+      await sb.rpc("journal_svc_add", { p_level: "warn", p_action: "erreur_fonction",
+        p_message: `Notifications envoyées sans les réglages du dashboard : ${why}`, p_details: { fonction: "send-push" }, p_once: "notifs:dashboard" });
+    } catch { /* jamais bloquant */ }
+  }
+  return out;
+}
+// Raison de ne pas envoyer la notification de l'appli (null : l'envoyer).
+function refusal(a: Answer | undefined, hasDevice: boolean): string | null {
+  if (a && (!a.appli || !hasDevice)) return a.mail ? "nuage_mail" : a.appli ? "no_subscription" : "nuage_off";
+  return hasDevice ? null : "no_subscription";
+}
+const pageUrl = (screen: string) => `${APP_URL}${SCREENS[screen] ?? "#home"}`;
+
 // === ENVOI ===
 type Result = {
   id: string; status: string; reason: string | null; http_status: number | null;
@@ -449,6 +541,8 @@ async function deliver(ctx: Ctx, entries: Entry[], claimSource: string | null): 
   });
   const toSend: { id: string; sub: Sub; message: Record<string, unknown> }[] = [];
   const seen = new Set<string>();
+  const names = ctx.test ? new Map<string, string>() : await dashAccounts([...new Set(entries.map((e) => e.u.user_id))]);
+  const ready: { u: Target; lang: string | null; title: string; body: string }[] = [];   // à envoyer maintenant
   for (const e of entries) {
     const u = e.u;
     if (seen.has(u.user_id)) {                                // même règle deux fois dans ce passage
@@ -456,7 +550,7 @@ async function deliver(ctx: Ctx, entries: Entry[], claimSource: string | null): 
       continue;
     }
     seen.add(u.user_id);
-    if (!u.subs.length) {
+    if (!u.subs.length && !names.has(u.user_id)) {            // sans appareil, mais connu du dashboard : peut-être l'e-mail
       rows.push(row(u.user_id, { status: "skipped", reason: "no_subscription" }));
       continue;
     }
@@ -479,15 +573,27 @@ async function deliver(ctx: Ctx, entries: Entry[], claimSource: string | null): 
     const title = renderVars(lang ? ctx.texts.title[lang] ?? "" : "", vars);
     const body = renderVars(lang ? ctx.texts.body[lang] ?? "" : "", vars);
     const until = ctx.test || !u.quiet?.on ? null : quietUntil(now, u.tz, u.quiet.start, u.quiet.end);
+    if (!until) { ready.push({ u, lang, title, body }); continue; }
+    // Heures calmes : question posée au dashboard au moment du départ (processDeferred). Sans appareil : une ligne quand même.
+    for (const s of u.subs.length ? u.subs : [null]) {
+      const id = crypto.randomUUID();
+      rows.push(row(u.user_id, {
+        id, subscription_id: s?.id ?? null, device_id: s?.device_id ?? null, lang, title, body,
+        url: `${APP_URL}?n=${id}${SCREENS[ctx.screen] ?? "#home"}`,
+        status: "deferred", reason: "quiet_hours", deferred_until: until.toISOString(),
+      }));
+    }
+  }
+  const answers = await askDashboard(ctx.category, ready.filter((x) => names.has(x.u.user_id))
+    .map((x) => ({ user_id: x.u.user_id, compte: names.get(x.u.user_id) as string, title: x.title, body: x.body })), pageUrl(ctx.screen));
+  for (const { u, lang, title, body } of ready) {
+    const no = refusal(answers.get(u.user_id), u.subs.length > 0);
+    if (no) { rows.push(row(u.user_id, { lang, title, body, status: "skipped", reason: no })); continue; }
     for (const s of u.subs) {
       const id = crypto.randomUUID();
       const url = `${APP_URL}?n=${id}${SCREENS[ctx.screen] ?? "#home"}`;
-      rows.push(row(u.user_id, {
-        id, subscription_id: s.id, device_id: s.device_id, lang, title, body, url,
-        status: until ? "deferred" : "pending", reason: until ? "quiet_hours" : null,
-        deferred_until: until ? until.toISOString() : null,
-      }));
-      if (!until) toSend.push({ id, sub: s, message: messageFor(id, title, body, url, ctx.image, lang) });
+      rows.push(row(u.user_id, { id, subscription_id: s.id, device_id: s.device_id, lang, title, body, url, status: "pending" }));
+      toSend.push({ id, sub: s, message: messageFor(id, title, body, url, ctx.image, lang) });
     }
   }
   for (let i = 0; i < rows.length; i += 500) {
@@ -561,15 +667,39 @@ async function sendCampaign(caller: Caller, input: Record<string, unknown>, test
 
 // Envois reportés dont l'heure est venue (fin des heures calmes).
 async function processDeferred(): Promise<{ sent: number; failed: number; skipped: number }> {
-  const { data, error } = await sb.rpc("push_svc_due", { p_limit: 300 });
+  let { data, error } = await sb.rpc("push_svc_due_take", { p_limit: 300 });              // étape 108 : réservées à ce passage
+  if (error && isMissing(error)) ({ data, error } = await sb.rpc("push_svc_due", { p_limit: 300 }));
   if (error) throw error;
   const due = arr(data);
+  if (!due.length) return { sent: 0, failed: 0, skipped: 0 };
+  // Une question par personne et par envoi, quel que soit son nombre d'appareils.
+  const key = (d: Record<string, unknown>) => `${d.campaign_id}|${d.user_id}`;
+  const open = due.filter((d) => !d.blocked && d.cat_on !== false);
+  const names = await dashAccounts([...new Set(open.map((d) => String(d.user_id)))]);
+  const camps = new Map<string, Map<string, Record<string, unknown>>>();
+  for (const d of open) {
+    const c = String(d.campaign_id), m = camps.get(c) ?? new Map();
+    if (names.has(String(d.user_id)) && !m.has(String(d.user_id))) m.set(String(d.user_id), d);
+    camps.set(c, m);
+  }
+  const answers = new Map<string, Answer>();
+  for (const [c, m] of camps) {
+    const first = [...m.values()][0];
+    if (!first) continue;
+    const a = await askDashboard(CATEGORIES.includes(String(first.category)) ? String(first.category) : "announcements",
+      [...m].map(([u, d]) => ({ user_id: u, compte: names.get(u) as string, title: String(d.title ?? ""), body: String(d.body ?? "") })),
+      pageUrl(String(first.screen)));
+    for (const [u, x] of a) answers.set(`${c}|${u}`, x);
+  }
   const results: Result[] = [];
   const toSend: { id: string; sub: Sub; message: Record<string, unknown> }[] = [];
   for (const d of due) {
     const id = String(d.id);
     if (d.blocked) results.push({ id, status: "skipped", reason: "blocked", http_status: null, subscription_id: null, outcome: "none" });
     else if (d.cat_on === false) results.push({ id, status: "skipped", reason: "category_off", http_status: null, subscription_id: null, outcome: "none" });
+    else if (refusal(answers.get(key(d)), !!d.subscription_id)) {
+      results.push({ id, status: "skipped", reason: refusal(answers.get(key(d)), !!d.subscription_id), http_status: null, subscription_id: null, outcome: "none" });
+    }
     else if (!d.endpoint) results.push({ id, status: "failed", reason: "expired", http_status: null, subscription_id: null, outcome: "none" });
     else {
       toSend.push({
@@ -838,7 +968,7 @@ Deno.serve(async (req) => {
     if (req.method === "GET") {
       const click = url.searchParams.get("click");
       if (click) return await markClicked(click);
-      return json({ ok: true, function: "send-push", version: VERSION });
+      return json({ ok: true, function: "send-push", version: VERSION, dashboard: !!DASH_KEY });
     }
     if (req.method !== "POST") return json({ error: "method" }, 405);
     let input: Record<string, unknown> = {};
@@ -849,6 +979,7 @@ Deno.serve(async (req) => {
     const caller = await getCaller(req);
     if (!caller || !allowed(caller, action)) return json({ error: "forbidden" }, 403);
     if (!VAPID_PUBLIC || !VAPID_PRIVATE || !VAPID_SUBJECT) return json({ error: "vapid_missing" }, 500);
+    if (action === "sujets") return caller.kind === "secret" ? json(await declareSujets()) : json({ error: "forbidden" }, 403);   // étape 108
     await syncPublicKey();
 
     // Message technique à l'admin (étapes 50 et 53) : secret partagé seulement (fonction « backup », déclencheur msg_alert).
