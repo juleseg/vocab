@@ -9,6 +9,8 @@ Object.assign(I18N.fr, {
   "nu.loginHint": "Un seul mot de passe pour toutes les applis nuagepean.",
   "nu.or": "ou",
   "nu.leaving": "Ouverture de nuagepean…",
+  "nu.google": "Continuer avec Google",
+  "nu.gLeaving": "Ouverture de Google…",
   "nu.upBanner": "Ajoute ton e-mail pour passer à la connexion unique nuagepean.",
   "nu.err.denied": "Ton compte nuagepean n'a pas accès à vocab, demande à Jules.",
   "nu.err.cancel": "Connexion nuagepean annulée.",

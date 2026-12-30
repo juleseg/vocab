@@ -8,6 +8,8 @@ Object.assign(I18N.en, {
   "nu.loginHint": "One password for all nuagepean apps.",
   "nu.or": "or",
   "nu.leaving": "Opening nuagepean…",
+  "nu.google": "Continue with Google",
+  "nu.gLeaving": "Opening Google…",
   "nu.upBanner": "Add your e-mail to switch to nuagepean single sign-on.",
   "nu.err.denied": "Your nuagepean account has no access to vocab, ask Jules.",
   "nu.err.cancel": "nuagepean sign-in cancelled.",

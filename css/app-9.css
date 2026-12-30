@@ -467,3 +467,8 @@ header.top .nu-logo + h1 { flex: 1 1 auto; }
 .np-nu { display: flex; color: inherit; align-items: center; justify-content: center; text-decoration: none; margin: 0 0 12px; }
 .np-off { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 6px; }
 .np-off .btn { width: auto; flex: 0 0 auto; margin: 0; }
+
+/* Étape 109 : « Continuer avec Google », par nuagepean (js/nuage-sso.js) */
+.nu-google { width: 100%; min-height: 48px; margin: 10px 0 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; }
+.nu-google svg { flex: 0 0 auto; }
+.nu-google:disabled { opacity: .7; }
