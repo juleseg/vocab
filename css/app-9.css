@@ -462,3 +462,8 @@ html.inst-on, html.inst-on body { overflow: hidden; }
 .nu-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 header.top .nu-logo + h1 { flex: 1 1 auto; }
 @media (max-width: 350px) { header.top { gap: 4px; } .syn-pill { font-size: 12px; padding: 6px 8px; } }
+
+/* Étape 108 : notifications réglées dans le dashboard, sujets déjà coupés dans Vocab (js/notifications.js) */
+.np-nu { display: flex; color: inherit; align-items: center; justify-content: center; text-decoration: none; margin: 0 0 12px; }
+.np-off { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 6px; }
+.np-off .btn { width: auto; flex: 0 0 auto; margin: 0; }

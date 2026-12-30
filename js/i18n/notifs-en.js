@@ -28,6 +28,7 @@ Object.assign(I18N.en, {
   "np.err.subscribe": "Could not turn on notifications on this device.", "np.err.save": "Preferences not saved. Try again.",
   "np.cats": "Categories", "np.catsHint": "For all your devices.",
   "np.cat.reminders": "Reminders", "np.cat.streak": "Streak", "np.cat.friends": "Friends", "np.cat.announcements": "Announcements",
+  "np.nuHint": "Choose what you receive in nuagepean, in one place for all the apps: in the app, by e-mail, or nothing.", "np.nuLink": "Notification settings", "np.nuOff": "You had turned these topics off in Vocab. They stay off, e-mail included, until you turn them back on:", "np.nuOn": "Turn back on",
   "np.quiet": "Quiet hours", "np.quietOn": "No notifications at night", "np.quietFrom": "From", "np.quietTo": "To",
   "np.quietHint": "In this device's time. A notification due during these hours arrives when they end.",
   "np.offer.title": "Don't lose your streak", "np.offer.text": "Turn on notifications to get a short reminder. You can choose categories and quiet hours in Settings.",
