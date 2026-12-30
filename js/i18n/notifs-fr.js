@@ -28,6 +28,7 @@ Object.assign(I18N.fr, {
   "np.err.subscribe": "Impossible d'activer les notifications sur cet appareil.", "np.err.save": "Préférences non enregistrées. Réessayez.",
   "np.cats": "Catégories", "np.catsHint": "Pour tous vos appareils.",
   "np.cat.reminders": "Rappels", "np.cat.streak": "Série", "np.cat.friends": "Amis", "np.cat.announcements": "Annonces",
+  "np.nuHint": "Choisis ce que tu reçois dans nuagepean, au même endroit pour toutes les applis : dans l'appli, par e-mail, ou rien.", "np.nuLink": "Régler mes notifications", "np.nuOff": "Tu avais coupé ces sujets dans Vocab. Ils restent coupés, même par e-mail, tant que tu ne les réactives pas :", "np.nuOn": "Réactiver",
   "np.quiet": "Heures calmes", "np.quietOn": "Pas de notification la nuit", "np.quietFrom": "De", "np.quietTo": "À",
   "np.quietHint": "À l'heure de cet appareil. Une notification prévue pendant ces heures arrive à la fin des heures calmes.",
   "np.offer.title": "Ne perds pas ta série", "np.offer.text": "Active les notifications pour recevoir un petit rappel. Tu peux choisir les catégories et les heures calmes dans les Réglages.",

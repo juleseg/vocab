@@ -12,6 +12,9 @@
 //   Déconnexion : l'abonnement de cet appareil est retiré du compte (pas de notification pour un compte déconnecté).
 // - Préférences du compte (table notification_prefs) : catégories Rappels / Série / Amis / Annonces, heures calmes
 //   (22 h → 8 h par défaut, à l'heure de l'appareil). Valables pour tous les appareils du compte.
+//   Étape 108 : compte relié à nuagepean (my_push_state → nuage) : « recevoir ou non » se règle dans le dashboard
+//   (contrats/notifications.md du dépôt dashboard) ; un sujet déjà coupé ici le reste, avec un bouton pour le réactiver.
+//   Compte pas relié (pas de page de réglages dans le dashboard) ou serveur pas à jour : interrupteurs comme avant.
 // - Notification touchée : sw.js ouvre l'appli sur ?n=<id>#écran (ou envoie un message à l'onglet ouvert) ;
 //   l'appli enregistre le clic (push_mark_clicked) puis retire ?n= de l'adresse.
 // - Bandeau unique après la première session terminée (vocabfr.push:offered:<identifiant>).
@@ -24,6 +27,7 @@ const PUSH_SCREENS = ["home", "review", "lists", "pending", "stats", "friends"];
 const PUSH_VARS = ["identifiant", "serie", "record", "objectif", "a_reviser", "a_valider", "jours_inactif", "ami"];
 const PUSH_FALLBACK = ["fr", "en", "ko"];   // même ordre de repli que les annonces et la fonction send-push
 const PUSH_FN = "send-push";
+const PUSH_NUAGE_URL = "https://dashboard.nuagepean.fr/notifications.html";   // étape 108
 
 // Texte du modèle dans une langue (langue de l'interface du compte, sinon repli) et variables remplacées.
 function pushPickLang(tx, ui) {
@@ -404,9 +408,6 @@ function renderPushCard() {
     box.appendChild(b);
     if (!st.registered) box.appendChild(el("div", "hint", t("np.askHint")));
   }
-  // Catégories (compte entier)
-  box.appendChild(el("h3", "np-h3", t("np.cats")));
-  box.appendChild(el("p", "hint np-sub", t("np.catsHint")));
   const p = st.prefs || {};
   const sw = (label, on, onToggle) => {
     const s = el("button", "au-switch am-switch");
@@ -416,7 +417,27 @@ function renderPushCard() {
     s.addEventListener("click", () => { const v = s.getAttribute("aria-checked") !== "true"; s.setAttribute("aria-checked", String(v)); onToggle(v); });
     return s;
   };
-  PUSH_CATS.forEach(k => box.appendChild(sw(t("np.cat." + k), p[k] !== false, v => Push.setPref(k, v))));
+  // Catégories (compte entier)
+  box.appendChild(el("h3", "np-h3", t("np.cats")));
+  if (st.nuage) {   // étape 108 : réglées dans le dashboard
+    box.appendChild(el("p", "hint np-sub", t("np.nuHint")));
+    const a = el("a", "btn np-nu", t("np.nuLink"));
+    a.href = PUSH_NUAGE_URL;
+    box.appendChild(a);
+    const off = PUSH_CATS.filter(k => p[k] === false);
+    if (off.length) box.appendChild(el("p", "hint np-sub", t("np.nuOff")));
+    off.forEach(k => {
+      const r = el("div", "np-off"), b = el("button", "btn small", t("np.nuOn"));
+      b.type = "button";
+      b.setAttribute("aria-label", t("np.nuOn") + " : " + t("np.cat." + k));
+      b.addEventListener("click", () => { Push.setPref(k, true); renderPushCard(); });
+      r.append(el("span", null, t("np.cat." + k)), b);
+      box.appendChild(r);
+    });
+  } else {
+    box.appendChild(el("p", "hint np-sub", t("np.catsHint")));
+    PUSH_CATS.forEach(k => box.appendChild(sw(t("np.cat." + k), p[k] !== false, v => Push.setPref(k, v))));
+  }
   // Heures calmes
   box.appendChild(el("h3", "np-h3", t("np.quiet")));
   const times = el("div", "np-times");

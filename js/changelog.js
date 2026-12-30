@@ -9,6 +9,14 @@
 // Les premières entrées regroupent les grandes fonctions livrées avant l'étape 39.
 const CHANGELOG = [
   {
+    version: "108", date: "2026-12-30",
+    points: {
+      ko: ["설정 → 알림: nuagepean으로 로그인하면 받을 알림(앱, 이메일, 받지 않기)을 이제 모든 앱에서 한곳에서 정해요. 꺼 둔 알림은 그대로 꺼져 있어요."],
+      fr: ["Réglages → Notifications : si tu te connectes avec nuagepean, tu choisis maintenant ce que tu reçois (dans l'appli, par e-mail ou rien) au même endroit pour toutes les applis. Ce que tu avais coupé reste coupé."],
+      en: ["Settings → Notifications: if you log in with nuagepean, you now choose what you receive (in the app, by e-mail or nothing) in one place for all the apps. What you had turned off stays off."]
+    }
+  },
+  {
     version: "107", date: "2026-12-29",
     points: {
       ko: ["화면 위쪽에 nuagepean 로고가 생겼어요. 누르면 nuagepean으로 돌아가요."],

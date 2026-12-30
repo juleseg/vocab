@@ -28,6 +28,7 @@ Object.assign(I18N.ko, {
   "np.err.subscribe": "이 기기에서 알림을 켤 수 없습니다.", "np.err.save": "설정이 저장되지 않았습니다. 다시 시도하세요.",
   "np.cats": "알림 종류", "np.catsHint": "모든 기기에 적용됩니다.",
   "np.cat.reminders": "알림(복습)", "np.cat.streak": "연속 기록", "np.cat.friends": "친구", "np.cat.announcements": "공지",
+  "np.nuHint": "받을 알림은 nuagepean에서 모든 앱을 한곳에서 정해요: 앱 알림, 이메일, 또는 받지 않기.", "np.nuLink": "알림 설정하기", "np.nuOff": "Vocab에서 꺼 둔 알림이에요. 다시 켜기 전까지는 이메일도 오지 않아요:", "np.nuOn": "다시 켜기",
   "np.quiet": "방해 금지 시간", "np.quietOn": "밤에는 알림 없음", "np.quietFrom": "시작", "np.quietTo": "끝",
   "np.quietHint": "이 기기의 시간 기준입니다. 이 시간에 예정된 알림은 끝나는 시간에 도착합니다.",
   "np.offer.title": "연속 기록을 지키세요", "np.offer.text": "알림을 켜면 짧은 알림을 받을 수 있어요. 종류와 방해 금지 시간은 설정에서 고를 수 있어요.",
